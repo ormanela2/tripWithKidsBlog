@@ -22,6 +22,8 @@ const stop = z.object({
   /** Official site named in the stop, with the link text from the guide. */
   url: z.url().optional(),
   urlLabel: text.optional(),
+  /** True when url is an affiliate link (tickets): shown with rel=sponsored and the partner note. */
+  partner: z.boolean().default(false),
 });
 
 const photo = (image: () => z.ZodType) => z.object({
@@ -157,7 +159,10 @@ const guides = defineCollection({
       /** Short drives to neighbouring places (collapsible cards). */
       combos: z.object({
         kicker: text.optional(), title: text, lead: text, fineprint: text.optional(), tip: text.optional(),
-        items: z.array(z.object({ route: text, time: text, hint: text, links: z.array(z.object({ title: text, sub: text.optional(), url: z.string() })).default([]) })).min(1),
+        items: z.array(z.object({ route: text, time: text.optional(), hint: text, group: text.optional(), links: z.array(z.object({ title: text, sub: text.optional(), url: z.string() })).default([]) })).min(1),
+        /** Optional group headings (with a short lead) for the cards, in order. */
+        groups: z.array(z.object({ title: text, lead: text.optional() })).default([]),
+        note: text.optional(),
         /** Closing call to action (WhatsApp / email / questionnaire). */
         cta: z.object({ title: text, text, actions: z.array(z.object({ label: text, url: z.string() })).min(1) }).optional(),
       }).optional(),
@@ -182,7 +187,7 @@ const guides = defineCollection({
         title: text,
         text: text,
         bullets: z.array(z.object({ title: text, text })).default([]),
-        actions: z.array(z.object({ label: text, url: z.string(), download: z.boolean().default(false), newTab: z.boolean().default(false), event: text.optional(), props: z.record(z.string(), z.string()).default({}),
+        actions: z.array(z.object({ label: text, url: z.string(), download: z.boolean().default(false), newTab: z.boolean().default(false), partner: z.boolean().default(false), event: text.optional(), props: z.record(z.string(), z.string()).default({}),
           /** A/B test after the click: half the visitors (remembered) also get the newsletter pop-up. */
           abPopup: z.object({ shown: text, skipped: text, source: text }).optional() })).default([]),
         note: text.optional(),
