@@ -1,0 +1,16 @@
+{
+  "hub": {
+    "bestMonths": [6, 7, 8],
+    "highlights": ["הרי הטטרה", "מכרה מלח", "Terma Bania", "Energylandia"]
+  },
+  "days": {
+    "1": { "file": "commons/poland-south-day1.jpg", "alt": "נמל התעופה של קרקוב", "credit": { "author": "Bahnfrend", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Terminal,_Krak%C3%B3w_Airport,_2024_(01).jpg" } },
+    "2": { "file": "commons/poland-south-day2.jpg", "alt": "קפלת קינגה הקדושה במכרה המלח בווייליצ'קה", "credit": { "author": "Андрей Романенко", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Saint_Kinga_Chapel_in_Wieliczka_Salt_Mine.jpg" } },
+    "3": { "file": "commons/poland-south-day3.jpg", "alt": "זקופנה והרי הטטרה מהר גובלובקה", "credit": { "author": "Marek Mróz", "license": "CC BY 4.0", "url": "https://commons.wikimedia.org/wiki/File:2011-06_Zakopane_-_Guba%C5%82%C3%B3wka_(1).jpg" } },
+    "4": { "file": "commons/poland-south-day4.jpg", "alt": "עמק קושיליסקה", "credit": { "author": "Marek Mróz", "license": "CC BY 4.0", "url": "https://commons.wikimedia.org/wiki/File:2011-06_Tatry_-_Dolina_Ko%C5%9Bcieliska_(3).jpg" } },
+    "5": { "file": "commons/poland-south-day5.jpg", "alt": "מפל סיקלאוויצה בעמק סטרוז'יסקה", "credit": { "author": "Konradr", "license": "CC BY-SA 2.5", "url": "https://commons.wikimedia.org/wiki/File:Siklawica.JPG" } },
+    "6": { "file": "commons/poland-south-day6.jpg", "alt": "טירת נידזיצה מעל אגם צ'ורשטין", "credit": { "author": "Pudelek", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Niedzica_Castle_(by_Pudelek).jpg" } },
+    "7": { "file": "commons/poland-south-day7.jpg", "alt": "הכניסה לאנרג'ילנדיה", "credit": { "author": "Tom a", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Energylandia_-_Entrance_(2018).jpg" } },
+    "8": { "file": "commons/poland-south-day8.jpg", "alt": "פארק הדינוזאורים זאטורלנד", "credit": { "author": "D T G", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:POL_Zator_Zatorland.jpg" } }
+  }
+}

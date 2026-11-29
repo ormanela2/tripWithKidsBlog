@@ -257,7 +257,7 @@ const waText = `היי, קראתי את ${g.title} ויש לי שאלה`;
               {tipGroups.map(grp => (
                 <div class="tipgroup">
                   {grp.name && <h3>{grp.name}</h3>}
-                  <ul class="tips">{grp.tips.map(t => <li><span aria-hidden="true">{t.icon ?? "•"}</span><span>{t.text}</span></li>)}</ul>
+                  <ul class="tips">{grp.tips.map(t => <li><span aria-hidden="true">{t.icon ?? "•"}</span><span>{t.text}{t.url && <> <a href={t.url} rel="noopener" target="_blank">לאתר הרשמי</a></>}</span></li>)}</ul>
                 </div>
               ))}
               {otherLinks.map(l => (

@@ -131,7 +131,7 @@ const guides = defineCollection({
       /** "What to do with kids". */
       attractions: z.array(place).default([]),
       /** Tips; `group` puts them under a heading (e.g. "לוגיסטיקה", "כסף"). */
-      tips: z.array(z.object({ icon: text.optional(), text, group: text.optional() })).default([]),
+      tips: z.array(z.object({ icon: text.optional(), text, group: text.optional(), /** Official site named in the tip. */ url: z.url().optional() })).default([]),
       /** Theme parks map for this country (embeds /theme-parks.html?cc=XX&embed=map). */
       themeParks: z.object({ cc: z.string().regex(/^[A-Z]{2}$/), intro: text.optional() }).optional(),
       /** Hotels near the airport: short note + link (usually /airport-hotels.html#...). */
