@@ -83,7 +83,8 @@ if (!intro.length) review.push("intro text not found");
 // ---------- map (page script) ----------
 const mapPts = new Map();
 for (const m of html.matchAll(/\{\s*id:\s*'(?:card|tl)(\d+)'([^}]*)\}/g)) {
-  const f = k => m[2].match(new RegExp(`${k}:\\s*'([^']*)'`))?.[1];
+  // JS string values; an escaped apostrophe (\') is part of the text (Hebrew transliterations use it a lot).
+  const f = k => m[2].match(new RegExp(`${k}:\\s*'((?:[^'\\\\]|\\\\.)*)'`))?.[1]?.replace(/\\(.)/g, "$1");
   const lat = Number(m[2].match(/lat:\s*([\d.-]+)/)?.[1]), lng = Number(m[2].match(/lng:\s*([\d.-]+)/)?.[1]);
   if (Number.isFinite(lat) && Number.isFinite(lng)) mapPts.set(Number(m[1]), { lat, lng, ...(f("title") && { label: f("title") }), ...(f("label") && { short: f("label") }), ...(f("date") && { date: f("date") }), ...(f("color") && { color: f("color") }) });
 }
@@ -108,7 +109,7 @@ items.forEach((chunk, i) => {
     const s = { title: text(inner(a, "tl-activity__name")?.html) };
     const t = text(inner(a, "tl-activity__time")?.html); if (t) s.time = t;
     const dh = inner(a, "tl-activity__desc")?.html ?? "";
-    const link = dh.match(/<a[^>]*href="(https:[^"]+)"[^>]*>([sS]*?)</a>/);
+    const link = dh.match(/<a[^>]*href="(https:[^"]+)"[^>]*>([\s\S]*?)<\/a>/);
     const x = text(link ? dh.replace(link[0], "") : dh); if (x) s.text = x;
     if (link) { s.url = decode(link[1]); s.urlLabel = text(link[2]) || undefined; }
     return s;

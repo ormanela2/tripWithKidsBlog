@@ -41,6 +41,7 @@ const mapData = JSON.stringify({ tiles, center: g.map?.center ?? { lat: mapDays[
 
 const sections = [
   { id: "why", label: `למה ${g.name} עם ילדים` },
+  g.discountCards && { id: "cards", label: "כרטיסי הנחה" },
   g.days.length && { id: "days", label: "המסלול יום אחר יום" },
   g.attractions.length && { id: "todo", label: "מה לעשות עם ילדים" },
   (g.stays.length || g.partners.staysMap || g.airport || partnerLinks.length) && { id: "stay", label: "איפה ישנו" },
@@ -117,6 +118,33 @@ const waText = `היי, קראתי את ${g.title} ויש לי שאלה`;
               )}
             </div>
           </section>
+
+          {g.discountCards && (
+            <section id="cards" class="section" aria-labelledby="cards-h">
+              <h2 id="cards-h">🎟️ {g.discountCards.title}</h2>
+              <div class="dtable-wrap">
+                <table class="dtable">
+                  <thead><tr><th scope="col">כרטיס</th><th scope="col">אזור</th><th scope="col">איך משיגים</th><th scope="col">הטבה בולטת</th><th scope="col"><span class="visually-hidden">אתר</span></th></tr></thead>
+                  <tbody>
+                    {g.discountCards.cards.map(c => (
+                      <tr>
+                        <th scope="row">{c.name}</th>
+                        <td>{c.area}</td>
+                        <td>{c.how}</td>
+                        <td class="dtable__perk">{c.perk}</td>
+                        <td><a class="dtable__link" href={c.url} target="_blank" rel="noopener">{c.urlLabel} ↗</a></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              {g.discountCards.tips.length > 0 && (
+                <ul class="dtips">
+                  {g.discountCards.tips.map(tp => <li><span aria-hidden="true">{tp.icon ?? "💡"}</span><p><b>{tp.title}:</b> {tp.text}</p></li>)}
+                </ul>
+              )}
+            </section>
+          )}
 
           {g.days.length > 0 && (
             <section id="days" class="section" aria-labelledby="days-h">
@@ -224,6 +252,13 @@ const waText = `היי, קראתי את ${g.title} ויש לי שאלה`;
                     {s.url && <a class="btn btn--teal" href={s.url} target="_blank" rel={s.partner ? "sponsored noopener" : "noopener"}>בדיקת זמינות ←</a>}
                   </div>
                   {s.partner && <p class="disclose">ⓘ קישור שותפים: אם תזמינו דרכו נקבל עמלה קטנה. המחיר שלכם לא משתנה.</p>}
+                  {s.map && (
+                    <details class="staymap-toggle">
+                      <summary>🗺️ מפת האזור ומלונות נוספים</summary>
+                      <div class="staymap"><iframe data-src={s.map} title={`מפת מלונות ליד ${s.name}`} loading="lazy"></iframe></div>
+                      <p class="disclose">ⓘ המפה כוללת קישורי שותפים: אם תזמינו דרכה נקבל עמלה קטנה. המחיר שלכם לא משתנה.</p>
+                    </details>
+                  )}
                 </div>
               ))}
               {g.airport && (
@@ -371,6 +406,11 @@ const waText = `היי, קראתי את ${g.title} ויש לי שאלה`;
   const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T | null;
   const reduce = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  // ---- per-hotel maps load when opened ----
+  document.querySelectorAll<HTMLDetailsElement>(".staymap-toggle").forEach(d => d.addEventListener("toggle", () => {
+    const f = d.querySelector<HTMLIFrameElement>("iframe[data-src]");
+    if (d.open && f && !f.src) f.src = f.dataset.src!;
+  }));
   // ---- analytics: links marked data-track send their Plausible event (same names as the live guides) ----
   document.addEventListener("click", e => {
     const a = (e.target as HTMLElement).closest<HTMLElement>("[data-track]");
@@ -565,6 +605,22 @@ const waText = `היי, קראתי את ${g.title} ויש לי שאלה`;
   .route { background: #fff; border: 1px solid var(--sand-dark); border-radius: var(--r-md); padding: 16px 14px 12px; display: grid; gap: 8px; }
   .route__head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
   .gd .route__head h3 { font-size: 1.05rem; }
+  .staymap-toggle { margin-top: 10px; }
+  .staymap-toggle summary { cursor: pointer; width: fit-content; color: var(--teal); font-weight: 600; font-size: 14px; padding: 4px 0; }
+  .staymap-toggle summary:hover { text-decoration: underline; }
+  .staymap-toggle .staymap { margin-top: 8px; }
+  .dtable-wrap { overflow-x: auto; border: 1px solid var(--line, #e6e0d2); border-radius: 12px; }
+  .dtable { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 640px; }
+  .dtable th, .dtable td { padding: 10px 12px; text-align: start; vertical-align: top; border-bottom: 1px solid var(--line, #eee6d6); line-height: 1.5; }
+  .dtable thead th { font-size: 12.5px; color: var(--muted); font-weight: 600; background: var(--cream, #fdf8f2); }
+  .dtable tbody tr:last-child > * { border-bottom: 0; }
+  .dtable tbody th { font-weight: 600; }
+  .dtable__perk { color: var(--teal); font-weight: 600; }
+  .gd .dtable__link { display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border-radius: 999px; border: 1.5px solid var(--teal); color: var(--teal); font-weight: 600; font-size: 13px; text-decoration: none; white-space: nowrap; }
+  .gd .dtable__link:hover { background: var(--teal); color: #fff; }
+  .dtips { list-style: none; display: grid; gap: 10px; margin-top: 14px; padding: 0; }
+  .dtips li { display: flex; gap: 10px; align-items: flex-start; }
+  .dtips li > span { font-size: 18px; line-height: 1.5; }
   .route__hint, .credits { font-size: 12px; color: var(--muted); }
   .gd .credits a { color: var(--muted); }
   .credits summary { cursor: pointer; width: fit-content; padding: 2px 0; list-style: none; }
