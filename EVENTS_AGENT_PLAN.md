@@ -89,3 +89,13 @@
 - **Steps 1–2 (two agents + checks):** about a day, plus one trial run on one country (suggest Hungary) to tune quality.
 - **Step 3 (review page) and step 4 (merge script):** about half a day.
 - **Monthly schedule:** after two good manual runs.
+
+## Owner decisions (29 Nov 2026) and what is built
+- **Decisions:** 4 months ahead; the same 9 countries; the same 4 types; no ticket partner links for now. Prove it works first, then extend.
+- **Added: a Hebrew proofreader agent** that checks spelling, grammar, agreement, punctuation, consistent place names and the site's voice. It only suggests fixes, and the owner accepts each one.
+- **Built:**
+  - `src/data/events.json` + `src/data/events.ts`: the schema is checked at build, and the page gets the list at build time. The 127 events are identical to before.
+  - `scripts/events.mjs`: status, holidays (Nager.Date), check, merge.
+  - `.claude/agents/events-researcher.md`, `events-verifier.md`, `hebrew-proofreader.md`.
+  - `.claude/commands/update-events.md`: the full run, which stops for owner review before anything merges.
+- **First coverage check:** only 5 live events fall in the window (Dec 2026 to Mar 2027), and there are 62 public holidays in the window across the 9 countries.
