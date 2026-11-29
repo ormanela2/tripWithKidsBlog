@@ -30,6 +30,18 @@ const localUrl = (u: string) => (/^https?:/.test(u) ? u : `/${u.replace(/^\//, "
 const stopsCount = g.days.reduce((n, d) => n + d.stops.length, 0);
 const bandOf = (d: (typeof g.days)[number]) => d.band ?? ["var(--dest)", "var(--dest-dark)"];
 const credits = g.days.flatMap((d, i) => (d.photo?.credit ? [{ day: i + 1, alt: d.photo.alt, ...d.photo.credit }] : []));
+const MONTHS_SHORT = ["ינו", "פבר", "מרץ", "אפר", "מאי", "יונ", "יול", "אוג", "ספט", "אוק", "נוב", "דצמ"];
+const climateChart = g.climate && (() => {
+  const W = 720, H = 288, padL = 44, padR = 44, padT = 22, padB = 58, plotW = W - padL - padR, plotH = H - padT - padB, base = padT + plotH;
+  const tLo = Math.min(0, Math.floor(Math.min(...g.climate.temps) / 5) * 5), tHi = Math.ceil(Math.max(...g.climate.temps) / 5) * 5 + 5;
+  const rHi = Math.ceil(Math.max(...g.climate.rainDays) / 5) * 5 + 5;
+  const step = plotW / 12, bw = step * 0.56;
+  const x = (i: number) => W - padR - step * i - step / 2; // RTL: January on the right
+  const yT = (t: number) => padT + plotH * (1 - (t - tLo) / (tHi - tLo));
+  const yR = (r: number) => base - plotH * (r / rHi);
+  const tTicks = [] as number[]; for (let t = tLo; t <= tHi; t += 5) tTicks.push(t);
+  return { W, H, padL, padR, base, step, bw, x, yT, yR, tTicks, rHi, line: g.climate.temps.map((t, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${yT(t).toFixed(1)}`).join(" ") };
+})();
 const placeGroups = [...new Set(g.attractions.map(a => a.group ?? ""))].map(name => ({ name, items: g.attractions.filter(a => (a.group ?? "") === name) }));
 const tipGroups = [...new Set(g.tips.map(t => t.group ?? ""))].map(name => ({ name, tips: g.tips.filter(t => (t.group ?? "") === name) }));
 const partnerLinks = g.links.filter(l => l.partner);
@@ -43,6 +55,8 @@ const mapData = JSON.stringify({ tiles, center: g.map?.center ?? { lat: mapDays[
 const sections = [
   { id: "why", label: `למה ${g.name} עם ילדים` },
   g.discountCards && { id: "cards", label: "כרטיסי הנחה" },
+  g.climate && { id: "climate", label: "אקלים ועונה" },
+  g.combos && { id: "combos", label: "נסיעות קצרות ליעדים שכנים" },
   g.featureBox && { id: g.featureBox.id, label: g.featureBox.toc },
   g.days.length && { id: "days", label: "המסלול יום אחר יום" },
   g.attractions.length && { id: "todo", label: "מה לעשות עם ילדים" },
@@ -134,6 +148,74 @@ const waText = `היי, קראתי את ${g.title} ויש לי שאלה`;
               )}
             </div>
           </section>
+
+          {g.climate && climateChart && (
+            <section id="climate" class="section" aria-labelledby="climate-h">
+              <details class="fold">
+                <summary><span><span class="fold__kicker">{g.climate.kicker ?? "ממוצעים חודשיים"}</span><h2 id="climate-h">{g.climate.title}</h2></span><span class="fold__chev" aria-hidden="true">▾</span></summary>
+                <p class="lede">{g.climate.lead}</p>
+                <figure class="clim">
+                  <svg viewBox={`0 0 ${climateChart.W} ${climateChart.H}`} role="img" aria-label={`טמפרטורה ממוצעת וימי משקע לפי חודש: ${g.climate.place}`}>
+                    {climateChart.tTicks.map(tk => <g><line x1={climateChart.padL} x2={climateChart.W - climateChart.padR} y1={climateChart.yT(tk)} y2={climateChart.yT(tk)} class="clim__grid" /><text x={climateChart.padL - 8} y={climateChart.yT(tk) + 4} class="clim__axis" text-anchor="end">{tk}°</text></g>)}
+                    {g.climate.rainDays.map((r, i) => <rect x={climateChart.x(i) - climateChart.bw / 2} y={climateChart.yR(r)} width={climateChart.bw} height={climateChart.base - climateChart.yR(r)} rx="4" class="clim__bar"><title>{`${MONTHS_SHORT[i]}: ${r} ימי משקע`}</title></rect>)}
+                    {g.climate.rainDays.map((r, i) => <text x={climateChart.x(i)} y={climateChart.H - 8} class="clim__rain" text-anchor="middle">{r}</text>)}
+                    <path d={climateChart.line} class="clim__line" />
+                    {g.climate.temps.map((tv, i) => <g><circle cx={climateChart.x(i)} cy={climateChart.yT(tv)} r="4.5" class="clim__dot" /><text x={climateChart.x(i)} y={climateChart.yT(tv) - 10} class="clim__val" text-anchor="middle">{tv}°</text></g>)}
+                    <text x={climateChart.padL - 8} y={climateChart.H - 8} class="clim__rain" text-anchor="end">☔</text>
+                    {MONTHS_SHORT.map((m, i) => <text x={climateChart.x(i)} y={climateChart.H - 28} class="clim__axis" text-anchor="middle">{m}</text>)}
+                  </svg>
+                  <figcaption class="clim__legend"><span><i class="clim__sw clim__sw--bar"></i>ימים עם משקע ≥1 מ״מ (ממוצע לחודש)</span><span><i class="clim__sw clim__sw--line"></i>טמפרטורה ממוצעת (°C)</span></figcaption>
+                </figure>
+                {g.climate.note && <p class="fbox__note">{g.climate.note} לתחזית עדכנית: <a href="/weather.html">דף מזג האוויר</a>.</p>}
+                <details class="clim__table">
+                  <summary>הצגת טבלת מספרים מלאה לפי חודש</summary>
+                  <div class="dtable-wrap"><table class="dtable"><caption class="visually-hidden">ממוצע חודשי: {g.climate.place}</caption>
+                    <thead><tr><th scope="col">חודש</th><th scope="col">טמפ׳ ממוצעת (°C)</th><th scope="col">ימי משקע ≥1 מ״מ</th></tr></thead>
+                    <tbody>{MONTHS_SHORT.map((m, i) => <tr><th scope="row">{m}</th><td>{g.climate!.temps[i]}</td><td>{g.climate!.rainDays[i]}</td></tr>)}</tbody>
+                  </table></div>
+                </details>
+              </details>
+            </section>
+          )}
+
+          {g.combos && (
+            <section id="combos" class="section" aria-labelledby="combos-h">
+              <details class="fold">
+                <summary><span>{g.combos.kicker && <span class="fold__kicker">{g.combos.kicker}</span>}<h2 id="combos-h">{g.combos.title}</h2></span><span class="fold__chev" aria-hidden="true">▾</span></summary>
+                <p class="lede">{g.combos.lead}</p>
+                {g.combos.fineprint && <p class="fbox__note">{g.combos.fineprint}</p>}
+                {g.combos.tip && <p class="combo__tip">{g.combos.tip}</p>}
+                <ul class="combos">
+                  {g.combos.items.map(c => (
+                    <li class="combo">
+                      <h3>{c.route}</h3>
+                      <p class="combo__time">🚗 {c.time}</p>
+                      <p>{c.hint}</p>
+                      {c.links.map(l => <a class="combo__link" href={l.url}><b>{l.title}</b>{l.sub && <small>{l.sub}</small>}<span aria-hidden="true">←</span></a>)}
+                    </li>
+                  ))}
+                </ul>
+                {g.combos.cta && (
+                  <div class="combo__cta">
+                    <p class="fbox__ptitle">{g.combos.cta.title}</p>
+                    <p>{g.combos.cta.text}</p>
+                    <div class="fbox__actions">{g.combos.cta.actions.map((a, i) => <a class={`btn ${i === 0 ? "btn--teal" : "btn--ghost-teal"}`} href={a.url} target={a.url.startsWith("http") ? "_blank" : undefined} rel={a.url.startsWith("http") ? "noopener" : undefined}>{a.label}</a>)}</div>
+                  </div>
+                )}
+              </details>
+            </section>
+          )}
+
+          {g.promo && (
+            <aside class="fbox__partner promo" aria-label={g.promo.kicker}>
+              <div>
+                <p class="fbox__kicker">{g.promo.kicker}</p>
+                <p class="fbox__ptitle">{g.promo.title}</p>
+                <p>{g.promo.text}</p>
+              </div>
+              <a class="btn btn--ghost-teal" href={g.promo.url} data-track={g.promo.event} data-track-props={g.promo.event ? JSON.stringify(g.promo.props) : undefined}>{g.promo.label}</a>
+            </aside>
+          )}
 
           {g.featureBox && (
             <section id={g.featureBox.id} class="section fbox" aria-labelledby="fbox-h">
@@ -706,6 +788,39 @@ const waText = `היי, קראתי את ${g.title} ויש לי שאלה`;
   .route { background: #fff; border: 1px solid var(--sand-dark); border-radius: var(--r-md); padding: 16px 14px 12px; display: grid; gap: 8px; }
   .route__head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
   .gd .route__head h3 { font-size: 1.05rem; }
+  .fold > summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .fold > summary::-webkit-details-marker { display: none; }
+  .fold__kicker { display: block; font-size: 12.5px; color: var(--muted); font-weight: 600; }
+  .fold__chev { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid var(--teal); color: var(--teal); transition: transform .2s; }
+  .fold[open] .fold__chev { transform: rotate(180deg); }
+  .fold > summary:hover .fold__chev { background: var(--teal); color: #fff; }
+  .fold > :not(summary) { margin-top: 12px; }
+  .clim { overflow-x: auto; }
+  .clim svg { width: 100%; min-width: 520px; height: auto; display: block; }
+  .clim__grid { stroke: #ece6d8; stroke-width: 1; }
+  .clim__axis { font-size: 12px; fill: #6b6b6b; }
+  .clim__val { font-size: 11.5px; fill: #8a5a12; font-weight: 600; }
+  .clim__rain { font-size: 11px; fill: #2f5f63; font-weight: 600; }
+  .clim__bar { fill: color-mix(in srgb, var(--teal) 30%, #fff); }
+  .clim__line { fill: none; stroke: #d98a1f; stroke-width: 2.5; }
+  .clim__dot { fill: #fff; stroke: #d98a1f; stroke-width: 2.5; }
+  .clim__legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .clim__sw { display: inline-block; width: 14px; height: 10px; border-radius: 3px; margin-inline-end: 6px; vertical-align: middle; }
+  .clim__sw--bar { background: color-mix(in srgb, var(--teal) 30%, #fff); }
+  .clim__sw--line { height: 3px; background: #d98a1f; }
+  .clim__table summary { cursor: pointer; color: var(--teal); font-weight: 600; font-size: 14px; width: fit-content; }
+  .clim__table .dtable { min-width: 0; margin-top: 8px; }
+  .combo__cta { margin-top: 14px; border-top: 1px dashed var(--line, #e6e0d2); padding-top: 12px; }
+  .promo { border: 1px solid color-mix(in srgb, var(--teal) 22%, #fff); border-radius: 14px; padding: 14px 16px; margin: 0 0 28px; background: color-mix(in srgb, var(--teal) 5%, #fff); }
+  .combo__tip { background: var(--cream, #fdf8f2); border-radius: 12px; padding: 12px 14px; font-size: 15px; }
+  .combos { list-style: none; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(250px, 1fr); gap: 12px; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x mandatory; }
+  .combo { scroll-snap-align: start; border: 1px solid var(--line, #e6e0d2); border-radius: 14px; padding: 14px; display: grid; gap: 6px; align-content: start; background: #fff; }
+  .gd .combo h3 { font-size: 1.05rem; }
+  .combo__time { font-size: 13.5px; color: var(--muted); }
+  .gd .combo__link { display: grid; grid-template-columns: 1fr auto; column-gap: 8px; align-items: center; border: 1.5px solid color-mix(in srgb, var(--teal) 35%, #fff); border-radius: 10px; padding: 8px 10px; text-decoration: none; color: var(--teal); margin-top: 4px; }
+  .gd .combo__link:hover { background: color-mix(in srgb, var(--teal) 7%, #fff); }
+  .combo__link small { grid-column: 1; color: var(--muted); font-size: 12.5px; }
+  .combo__link span { grid-row: 1 / span 2; grid-column: 2; }
   .wx-chip { gap: 6px; }
   .wx-chip__more { font-size: 13px; opacity: .85; border-inline-start: 1px solid rgba(255,255,255,.4); padding-inline-start: 8px; }
   .wx { border: 1px solid #e6e9ec; border-radius: 18px; padding: 18px 20px; width: min(440px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); overflow: auto; box-shadow: 0 24px 64px rgba(16,40,48,.22); margin: auto; color: var(--charcoal); }
