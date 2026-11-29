@@ -57,7 +57,7 @@ const sections = [
   g.discountCards && { id: "cards", label: "כרטיסי הנחה" },
   g.climate && { id: "climate", label: "אקלים ועונה" },
   g.combos && { id: "combos", label: "נסיעות קצרות ליעדים שכנים" },
-  g.featureBox && { id: g.featureBox.id, label: g.featureBox.toc },
+  ...g.featureBoxes.map(b => ({ id: b.id, label: b.toc })),
   g.days.length && { id: "days", label: "המסלול יום אחר יום" },
   g.attractions.length && { id: "todo", label: "מה לעשות עם ילדים" },
   (g.stays.length || g.partners.staysMap || g.airport || partnerLinks.length) && { id: "stay", label: "איפה ישנו" },
@@ -94,7 +94,7 @@ const waText = `היי, קראתי את ${g.title} ויש לי שאלה`;
             <div class="hero__ctas">
               <a class="btn btn--amber" href="/packages.html">לתכנון טיול כזה</a>
               <a class="btn btn--ghost" href={whatsappLink(waText)} target="_blank" rel="noopener">שאלה בוואטסאפ</a>
-              {g.featureBox?.heroLabel && <a class="btn btn--ghost" href={`#${g.featureBox.id}`}>{g.featureBox.heroLabel}</a>}
+              {g.featureBoxes.filter(b => b.heroLabel).map(b => <a class="btn btn--ghost" href={`#${b.id}`}>{b.heroLabel}</a>)}
               {g.weather && <button type="button" class="btn btn--ghost wx-chip" id="wxOpen" hidden aria-haspopup="dialog" aria-controls="wxPanel"><span id="wxIcon" aria-hidden="true"></span><span id="wxNow"></span><span class="wx-chip__more">תחזית ולבוש</span></button>}
               {g.hero.partnerCta && <a class="btn btn--ghost" href={g.hero.partnerCta.url} aria-label={g.hero.partnerCta.ariaLabel} data-track={g.hero.partnerCta.event} data-track-props={JSON.stringify(g.hero.partnerCta.props)}>🚗 {g.hero.partnerCta.label}</a>}
             </div>
@@ -217,32 +217,39 @@ const waText = `היי, קראתי את ${g.title} ויש לי שאלה`;
             </aside>
           )}
 
-          {g.featureBox && (
-            <section id={g.featureBox.id} class="section fbox" aria-labelledby="fbox-h">
-              {g.featureBox.badges.length > 0 && <p class="fbox__badges">{g.featureBox.badges.map(b => <span>{b}</span>)}</p>}
-              <h2 id="fbox-h">{g.featureBox.title}</h2>
-              <p>{g.featureBox.text}</p>
-              {g.featureBox.bullets.length > 0 && <ul class="fbox__list">{g.featureBox.bullets.map(b => <li><b>{b.title}:</b> {b.text}</li>)}</ul>}
-              {g.featureBox.actions.length > 0 && (
+          {g.featureBoxes.map(fb => (
+            <section id={fb.id} class="section fbox" aria-labelledby={`${fb.id}-h`}>
+              {fb.badges.length > 0 && <p class="fbox__badges">{fb.badges.map(b => <span>{b}</span>)}</p>}
+              <h2 id={`${fb.id}-h`}>{fb.title}</h2>
+              <p>{fb.text}</p>
+              {fb.bullets.length > 0 && <ul class="fbox__list">{fb.bullets.map(b => <li><b>{b.title}:</b> {b.text}</li>)}</ul>}
+              {fb.steps.length > 0 && (
+                <>
+                  <h3 class="fbox__h">איך זה עובד?</h3>
+                  <ol class="fbox__steps">{fb.steps.map(st => <li><b>{st.title}</b> - {st.text}</li>)}</ol>
+                </>
+              )}
+              {fb.tip && <p class="combo__tip">💡 <b>{fb.tip.title}:</b> {fb.tip.text}</p>}
+              {fb.actions.length > 0 && (
                 <div class="fbox__actions">
-                  {g.featureBox.actions.map((a, i) => (
-                    <a class={`btn ${i === 0 ? "btn--teal" : "btn--ghost-teal"}`} href={a.url} download={a.download ? a.url.split("/").pop() : undefined} data-track={a.event} data-track-props={a.event ? JSON.stringify(a.props) : undefined}>{a.label}</a>
+                  {fb.actions.map((a, i) => (
+                    <a class={`btn ${i === 0 ? "btn--teal" : "btn--ghost-teal"}`} href={a.url} download={a.download ? a.url.split("/").pop() : undefined} target={a.newTab ? "_blank" : undefined} rel={a.newTab ? "noopener" : undefined} data-track={a.abPopup ? undefined : a.event} data-track-props={a.event && !a.abPopup ? JSON.stringify(a.props) : undefined} data-ab={a.abPopup ? JSON.stringify({ event: a.event, props: a.props, ...a.abPopup }) : undefined}>{a.label}</a>
                   ))}
                 </div>
               )}
-              {g.featureBox.note && <p class="fbox__note">{g.featureBox.note}</p>}
-              {g.featureBox.partner && (
+              {fb.note && <p class="fbox__note">{fb.note}</p>}
+              {fb.partner && (
                 <div class="fbox__partner">
                   <div>
-                    <p class="fbox__kicker">{g.featureBox.partner.kicker}</p>
-                    <p class="fbox__ptitle">{g.featureBox.partner.title}</p>
-                    <p>{g.featureBox.partner.text}</p>
+                    <p class="fbox__kicker">{fb.partner.kicker}</p>
+                    <p class="fbox__ptitle">{fb.partner.title}</p>
+                    <p>{fb.partner.text}</p>
                   </div>
-                  <a class="btn btn--ghost-teal" href={g.featureBox.partner.url} data-track={g.featureBox.partner.event} data-track-props={g.featureBox.partner.event ? JSON.stringify(g.featureBox.partner.props) : undefined}>{g.featureBox.partner.label}</a>
+                  <a class="btn btn--ghost-teal" href={fb.partner.url} data-track={fb.partner.event} data-track-props={fb.partner.event ? JSON.stringify(fb.partner.props) : undefined}>{fb.partner.label}</a>
                 </div>
               )}
             </section>
-          )}
+          ))}
 
           {g.discountCards && (
             <section id="cards" class="section" aria-labelledby="cards-h">
@@ -378,7 +385,9 @@ const waText = `היי, קראתי את ${g.title} ויש לי שאלה`;
                   <p class="disclose">ⓘ מפת המלונות כוללת קישורי שותפים: אם תזמינו דרכה נקבל עמלה קטנה. המחיר שלכם לא משתנה.</p>
                 </div>
               )}
-              {g.stays.map(s => (
+              {g.stays.map((s, i) => (
+                <>
+                {s.group && s.group !== g.stays[i - 1]?.group && <h3 class="staygroup__h">{s.group}</h3>}
                 <div class="stay">
                   <div class="stay__row">
                     <div><h3>{s.name}</h3>{s.text && <p class="lede">📍 {s.text}</p>}{s.note && <p class="stay__note">{s.note}</p>}</div>
@@ -393,6 +402,7 @@ const waText = `היי, קראתי את ${g.title} ויש לי שאלה`;
                     </details>
                   )}
                 </div>
+                </>
               ))}
               {g.airport && (
                 <div class="stay stay--soft">
@@ -593,6 +603,17 @@ const waText = `היי, קראתי את ${g.title} ויש לי שאלה`;
   document.querySelectorAll<HTMLDetailsElement>(".staymap-toggle").forEach(d => d.addEventListener("toggle", () => {
     const f = d.querySelector<HTMLIFrameElement>("iframe[data-src]");
     if (d.open && f && !f.src) f.src = f.dataset.src!;
+  }));
+  // ---- A/B after a download: half the visitors (remembered per browser) also see the newsletter pop-up ----
+  document.querySelectorAll<HTMLAnchorElement>("a[data-ab]").forEach(link => link.addEventListener("click", () => {
+    const cfg = JSON.parse(link.dataset.ab!) as { event?: string; props: Record<string, string>; shown: string; skipped: string; source: string };
+    const pl = (window as unknown as { plausible?: (n: string, o: object) => void }).plausible;
+    let variant = "no-popup";
+    try { variant = localStorage.getItem("mtCtaPopupVariant") || (Math.random() < 0.5 ? "show-popup" : "no-popup"); localStorage.setItem("mtCtaPopupVariant", variant); } catch { /* storage blocked: no pop-up */ }
+    if (cfg.event) pl?.(cfg.event, { props: { ...cfg.props, popup_variant: variant } });
+    if (variant === "show-popup") {
+      setTimeout(() => { (window as unknown as { openEmailPopup?: (s: string) => void }).openEmailPopup?.(cfg.source); pl?.(cfg.shown, { props: { popup_variant: variant, source: cfg.source } }); }, 900);
+    } else pl?.(cfg.skipped, { props: { popup_variant: variant, source: cfg.source } });
   }));
   // ---- analytics: links marked data-track send their Plausible event (same names as the live guides) ----
   document.addEventListener("click", e => {
@@ -843,6 +864,9 @@ const waText = `היי, קראתי את ${g.title} ויש לי שאלה`;
   .fbox__badges span + span::before { content: "·"; margin-inline-end: 8px; }
   .fbox__list { padding-inline-start: 18px; display: grid; gap: 4px; margin-block: 10px; }
   .fbox__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+  .gd .fbox__h { font-size: 1rem; margin-top: 12px; }
+  .fbox__steps { padding-inline-start: 20px; display: grid; gap: 4px; margin-block: 6px 10px; }
+  .gd .staygroup__h { font-size: 1rem; color: var(--muted); margin-top: 8px; }
   .fbox__note { font-size: 13px; color: var(--muted); margin-top: 8px; }
   .fbox__partner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-top: 16px; padding-top: 14px; border-top: 1px dashed color-mix(in srgb, var(--teal) 30%, #fff); }
   .fbox__kicker { font-size: 12px; color: var(--muted); }

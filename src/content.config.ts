@@ -173,8 +173,8 @@ const guides = defineCollection({
         /** Plausible event sent when the panel opens. */
         event: text.optional(),
       }).optional(),
-      /** One highlighted box (e.g. free road games), with download/link buttons and an optional partner offer. */
-      featureBox: z.object({
+      /** Highlighted boxes (e.g. free road games, a countdown PDF, an app), with buttons and an optional partner offer. */
+      featureBoxes: z.array(z.object({
         id: z.string().regex(/^[a-z][a-z0-9-]*$/),
         toc: text,
         heroLabel: text.optional(),
@@ -182,10 +182,15 @@ const guides = defineCollection({
         title: text,
         text: text,
         bullets: z.array(z.object({ title: text, text })).default([]),
-        actions: z.array(z.object({ label: text, url: z.string(), download: z.boolean().default(false), event: text.optional(), props: z.record(z.string(), z.string()).default({}) })).default([]),
+        actions: z.array(z.object({ label: text, url: z.string(), download: z.boolean().default(false), newTab: z.boolean().default(false), event: text.optional(), props: z.record(z.string(), z.string()).default({}),
+          /** A/B test after the click: half the visitors (remembered) also get the newsletter pop-up. */
+          abPopup: z.object({ shown: text, skipped: text, source: text }).optional() })).default([]),
         note: text.optional(),
+        /** Numbered "how it works" steps. */
+        steps: z.array(z.object({ title: text, text })).default([]),
+        tip: z.object({ title: text, text }).optional(),
         partner: z.object({ kicker: text, title: text, text, url: z.string().startsWith("/"), label: text, event: text.optional(), props: z.record(z.string(), z.string()).default({}) }).optional(),
-      }).optional(),
+      })).default([]),
       /** "What to do with kids". */
       attractions: z.array(place).default([]),
       /** Tips; `group` puts them under a heading (e.g. "לוגיסטיקה", "כסף"). */
