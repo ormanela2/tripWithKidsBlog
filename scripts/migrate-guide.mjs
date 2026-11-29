@@ -142,10 +142,28 @@ const attractions = tipItems("attractions").map(t => {
   const r = text(b.replace(/<strong>[\s\S]*?<\/strong>/, ""));
   return { ...(icon && { icon }), name: nm, ...(r && { text: r }) };
 }).filter(a => a.name);
+// Newer pages: attraction cards with a one-word badge (the badge picks the icon; photos and Google lookups are not carried).
+const BADGE_ICON = { "מלח": "⛏️", "רכבל": "🚡", "טרמה": "♨️", "נוף": "🏔️", "טירה": "🏰", "פארק": "🌳", "מידע": "ℹ️", "מוזיאון": "🏛️", "אשליות": "🌀" };
+for (const c of all(section("attractions") ?? "", "attraction-card")) {
+  const badge = text(inner(c.html, "attraction-card__badge")?.html);
+  const name = text(inner(c.html, "attraction-card__name")?.html), desc = text(inner(c.html, "attraction-card__desc")?.html);
+  if (!name) continue;
+  if (badge && !BADGE_ICON[badge]) review.push(`attraction badge "${badge}" has no icon`);
+  attractions.push({ ...(BADGE_ICON[badge] && { icon: BADGE_ICON[badge] }), name, ...(desc && { text: desc }) });
+}
 const tips = (section("tips") ? tipItems("tips") : tipItems("logistics")).map(t => {
   const icon = text(inner(t, "tip-item__icon")?.html);
   return { ...(icon && { icon }), text: text(t.replace(/<span class="tip-item__icon">[\s\S]*?<\/span>/, "")) };
 }).filter(t => t.text);
+// Newer pages: grouped "tip-pro" cards (subject + text, optional official link).
+for (const grp of all(section("tips") ?? "", "tips-pro-group")) {
+  const group = text(inner(grp.html, "tips-pro-group__title")?.html);
+  for (const t of all(grp.html, "tip-pro__body")) {
+    const subject = text(inner(t.html, "tip-pro__subject")?.html), body = inner(t.html, "tip-pro__text")?.html ?? "";
+    const url = body.match(/<a[^>]*href="(https:[^"]+)"/)?.[1];
+    tips.push({ text: (subject ? subject + ": " : "") + text(body), ...(group && { group }), ...(url && { url: decode(url) }) });
+  }
+}
 
 // ---------- extras ----------
 const tp = body.match(/<iframe[^>]*src="theme-parks\.html\?cc=([A-Z]{2})[^"]*"/);
