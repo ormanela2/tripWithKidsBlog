@@ -1,6 +1,8 @@
 ---
 import Icon from "./Icon.astro";
 import { site, whatsappLink } from "../config/site";
+type Props = { readProgress?: boolean };
+const { readProgress = false } = Astro.props;
 const current = Astro.url.pathname;
 const isCurrent = (href: string) => href.split("#")[0] === current;
 ---
@@ -37,6 +39,9 @@ const isCurrent = (href: string) => href.split("#")[0] === current;
       </button>
     </div>
   </div>
+  {readProgress && (
+    <div class="read-progress" aria-hidden="true"><div class="read-progress__inner"><div class="read-progress__track"></div><div class="read-progress__fill" id="readProgressFill"></div><div class="read-progress__plane" id="readProgressPlane"><svg viewBox="0 0 24 24" focusable="false" width="100%" height="100%"><g transform="translate(24,0) scale(-1,1)" fill="currentColor"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></g></svg></div></div></div>
+  )}
 </nav>
 
 <!-- Outside <nav> on purpose: iOS Safari positions fixed children of a nav with backdrop-filter relative to the nav, which clipped the menu. -->
@@ -83,3 +88,30 @@ const isCurrent = (href: string) => href.split("#")[0] === current;
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 </script>
+
+{readProgress && (
+  <script is:inline>
+    // Reading progress plane (as on the live guide pages).
+    (function () {
+      var fill = document.getElementById("readProgressFill"), plane = document.getElementById("readProgressPlane"), icon = plane ? plane.querySelector("svg") : null;
+      if (!fill) return;
+      var ticking = false, lastTop = window.scrollY, lastTime = performance.now(), angle = -8;
+      function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
+      function update(now) {
+        var doc = document.documentElement, top = window.scrollY, max = doc.scrollHeight - doc.clientHeight;
+        var pct = clamp(Math.round((max <= 0 ? 0 : top / max) * 1000) / 10, 0, 100);
+        fill.style.transform = "translate3d(0, -50%, 0) scaleX(" + pct / 100 + ")";
+        if (plane) plane.style.left = 100 - pct + "%";
+        if (icon) {
+          var dt = Math.max(1, now - lastTime), delta = top - lastTop, speed = clamp(Math.abs(delta) / dt / 2.2, 0, 1);
+          angle += ((delta >= 0 ? -8 - 20 * speed : -4 + 14 * speed) - angle) * 0.2;
+          icon.style.transform = "rotate(" + angle.toFixed(2) + "deg)";
+        }
+        lastTop = top; lastTime = now;
+      }
+      function onScroll() { if (ticking) return; ticking = true; requestAnimationFrame(function (now) { ticking = false; update(now); }); }
+      ["scroll", "resize", "orientationchange"].forEach(function (ev) { window.addEventListener(ev, onScroll, { passive: true }); });
+      onScroll();
+    })();
+  </script>
+)}

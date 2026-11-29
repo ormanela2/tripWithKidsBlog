@@ -1,0 +1,703 @@
+---
+/**
+ * Destination guide, new design (approved 2026-11-28; rules in .claude/skills/site-design).
+ * Decision first: photo hero + "trip at a glance", summary, then the route (photo strip + map + day cards),
+ * things to do, where to stay (Stay22 map, disclosure beside partner links), tips, good to know, phrasebook.
+ * Everything comes from the guide's content file (src/content/guides/<slug>.md); nothing is fetched to show content.
+ */
+import { render, type CollectionEntry } from "astro:content";
+import { getImage } from "astro:assets";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Photo from "../Photo.astro";
+import FeedbackWidget from "../FeedbackWidget.astro";
+import { site, whatsappLink, mapTiles } from "../../config/site";
+import { breadcrumb, article, faq as faqSchema } from "../../lib/schema";
+import { destinations } from "../../data/destinations";
+import goodToKnowData from "../../data/good-to-know.json";
+
+type Props = { entry: CollectionEntry<"guides"> };
+const { entry } = Astro.props;
+const g = entry.data;
+const { Content } = await render(entry);
+const path = `/${entry.id}.html`;
+
+const MONTHS = ["ינו׳", "פבר׳", "מרץ", "אפר׳", "מאי", "יוני", "יולי", "אוג׳", "ספט׳", "אוק׳", "נוב׳", "דצמ׳"];
+const hub = destinations.find(d => d.id === g.hub);
+const flightLabel = hub ? (hub.flightHours === 1.5 ? "כשעה וחצי" : `כ-${hub.flightHours} שעות`) : undefined;
+type GoodToKnow = { title_he: string; lead_he?: string; items: { id: string; title_he: string; summary_he: string; tips_url?: string }[] };
+const gtk = (goodToKnowData as Record<string, GoodToKnow>)[g.country];
+const localUrl = (u: string) => (/^https?:/.test(u) ? u : `/${u.replace(/^\//, "")}`);
+const stopsCount = g.days.reduce((n, d) => n + d.stops.length, 0);
+const bandOf = (d: (typeof g.days)[number]) => d.band ?? ["var(--dest)", "var(--dest-dark)"];
+const credits = g.days.flatMap((d, i) => (d.photo?.credit ? [{ day: i + 1, alt: d.photo.alt, ...d.photo.credit }] : []));
+const tipGroups = [...new Set(g.tips.map(t => t.group ?? ""))].map(name => ({ name, tips: g.tips.filter(t => (t.group ?? "") === name) }));
+const partnerLinks = g.links.filter(l => l.partner);
+const otherLinks = g.links.filter(l => !l.partner);
+const phraseCount = g.phrasebook?.groups.reduce((n, grp) => n + grp.phrases.length, 0) ?? 0;
+
+const mapDays = g.days.flatMap((d, i) => (d.map ? [{ id: `day-${i + 1}`, day: i + 1, label: d.map.short ?? d.title, emoji: d.icon ?? "📍", lat: d.map.lat, lng: d.map.lng, color: d.map.color ?? g.color, title: d.map.label ?? d.title }] : []));
+const tiles = mapTiles("voyager");
+const mapData = JSON.stringify({ tiles, center: g.map?.center ?? { lat: mapDays[0]?.lat ?? 0, lng: mapDays[0]?.lng ?? 0 }, zoom: g.map?.zoom ?? 10, days: mapDays }).replace(/</g, "\\u003c");
+
+const sections = [
+  { id: "why", label: `למה ${g.name} עם ילדים` },
+  g.days.length && { id: "days", label: "המסלול יום אחר יום" },
+  g.attractions.length && { id: "todo", label: "מה לעשות עם ילדים" },
+  (g.stays.length || g.partners.staysMap || g.airport || partnerLinks.length) && { id: "stay", label: "איפה ישנו" },
+  g.themeParks && { id: "parks", label: "פארקי שעשועים" },
+  g.tips.length && { id: "tips", label: "טיפים חשובים" },
+  g.gallery.length && { id: "gallery", label: "גלריית תמונות" },
+  gtk && { id: "know", label: gtk.title_he },
+  g.faq.length && { id: "faq", label: "שאלות נפוצות" },
+].filter(Boolean) as { id: string; label: string }[];
+
+// Full-screen copies: longest side 1200px (portrait photos too), never upscaled.
+const galleryFull = await Promise.all(g.gallery.map(async p => ({ src: (await getImage({ src: p.image, width: Math.round(p.image.width * Math.min(1, 1200 / Math.max(p.image.width, p.image.height))), format: "webp", quality: 66 })).src, alt: p.alt })));
+const share = await getImage({ src: g.hero.image, width: 1200, height: 630, fit: "cover", format: "jpg" });
+const schema = [
+  breadcrumb([{ name: site.name, path: "/" }, { name: "יעדים", path: "/destinations.html" }, { name: g.name, path }]),
+  article({ headline: g.title, path, description: g.description, image: share.src, datePublished: g.datePublished?.toISOString().slice(0, 10), dateModified: g.dateModified?.toISOString().slice(0, 10) }),
+  ...(g.faq.length ? [faqSchema(g.faq)] : []),
+];
+const planText = g.sidebar?.text ?? `אבנה לכם מסלול מלא ל${g.name}: יום אחר יום, עם הילדים שלכם, התקציב שלכם והתאריכים שלכם.`;
+const waText = `היי, קראתי את ${g.title} ויש לי שאלה`;
+---
+<BaseLayout title={g.seoTitle ?? g.title} description={g.description} image={share.src} imageAlt={g.title} type="article" schema={schema} readProgress floatNav stay22>
+  {mapDays.length > 0 && <link slot="head" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />}
+
+  <div class="gd" style={`--dest:${g.color};--dest-dark:${g.colorDark ?? g.color}`} data-good-to-know-country={g.country}>
+    <div class="container">
+      <header class="hero">
+        <Photo src={g.hero.image} alt={g.hero.alt || ""} decorative={!g.hero.alt} widths={[640, 960, 1280, 1600]} sizes="(max-width: 1200px) 100vw, 1160px" priority class="hero__img" />
+        <div class="hero__inner">
+          <div>
+            <nav class="crumbs" aria-label="מיקום באתר"><a href="/destinations.html">יעדים</a><span aria-hidden="true">›</span><span>{g.name}</span></nav>
+            <h1>{g.title}</h1>
+            {g.hero.subtitle && <p class="hero__sub">{g.hero.subtitle}</p>}
+            <div class="hero__ctas">
+              <a class="btn btn--amber" href="/packages.html">לתכנון טיול כזה</a>
+              <a class="btn btn--ghost" href={whatsappLink(waText)} target="_blank" rel="noopener">שאלה בוואטסאפ</a>
+            </div>
+          </div>
+          <section class="glance" aria-labelledby="glance-title">
+            <h2 id="glance-title">הטיול בקצרה</h2>
+            <dl>
+              <div><dt>משך</dt><dd>{g.trip.days} ימים</dd></div>
+              {g.trip.dates && <div><dt>תאריכי הטיול</dt><dd>{g.trip.dates}</dd></div>}
+              {g.trip.base && <div><dt>בסיס</dt><dd>{g.trip.base}</dd></div>}
+              {(g.trip.flight || flightLabel) && <div><dt>טיסה</dt><dd>{[g.trip.flight, flightLabel].filter(Boolean).join(" · ")}</dd></div>}
+              {g.kidsAges && <div><dt>גילאי הילדים</dt><dd>{g.kidsAges}</dd></div>}
+            </dl>
+            {g.bestMonths.length > 0 && (
+              <div>
+                <p class="glance__label">מתי הכי כדאי</p>
+                <div class="months" role="img" aria-label={`חודשים מומלצים: ${g.bestMonths.map(m => MONTHS[m - 1]).join(", ")}`}>
+                  {MONTHS.map((m, i) => <span class={g.bestMonths.includes(i + 1) ? "on" : undefined}>{m}</span>)}
+                </div>
+              </div>
+            )}
+          </section>
+        </div>
+        {g.hero.osmCredit && <p class="hero__credit">מפה: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></p>}
+      </header>
+
+      <div class="layout">
+        <div class="main">
+          <section id="why" class="section" aria-labelledby="why-h">
+            <h2 id="why-h">למה {g.name} עם ילדים</h2>
+            <div class="summary">
+              <div class="story" id="story"><Content /></div>
+              <button type="button" class="more" id="storyMore" hidden aria-expanded="false">להמשך הסיפור ↓</button>
+              {g.highlights.length > 0 && (
+                <>
+                  <p class="glance__label">לא לפספס</p>
+                  <ul class="chips" aria-label="לא לפספס">{g.highlights.map(h => <li>{h}</li>)}</ul>
+                </>
+              )}
+            </div>
+          </section>
+
+          {g.days.length > 0 && (
+            <section id="days" class="section" aria-labelledby="days-h">
+              <h2 id="days-h">המסלול יום אחר יום</h2>
+              <p class="lede">{g.days.length} ימים, {stopsCount} עצירות. כל יום מתקפל: הכותרת אומרת מה עושים, והפרטים נפתחים בלחיצה.</p>
+
+              <div class="route">
+                <div class="route__head"><h3>המסלול במבט אחד</h3><span class="route__hint">לחצו על יום כדי לפתוח אותו</span></div>
+                <div class="route__scroll">
+                  <ol>
+                    {g.days.map((d, i) => (
+                      <li>
+                        <button type="button" class="stopbtn" data-day={i} style={`--band:${bandOf(d)[0]}`} aria-label={`יום ${i + 1}: ${d.map?.short ?? d.title}`}>
+                          {d.photo ? (
+                            <span class="stopbtn__ring" aria-hidden="true"><Photo src={d.photo.image} alt="" decorative widths={[256, 320]} sizes="128px" /></span>
+                          ) : (
+                            <span class="stopbtn__ring stopbtn__ring--empty" aria-hidden="true"><span>{d.icon ?? "📍"}</span></span>
+                          )}
+                          <span class="stopbtn__day">יום {i + 1}</span>
+                          <span class="stopbtn__name">{d.map?.short ?? d.title}</span>
+                          {(d.map?.date ?? d.date) && <span class="stopbtn__date">{d.map?.date ?? d.date}</span>}
+                        </button>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+                {credits.length > 0 && (
+                  <p class="credits">תמונות: {credits.map(c => <><a href={c.url} target="_blank" rel="noopener">יום {c.day}: {c.alt} · {c.author} · {c.license}</a>{" "}</>)}</p>
+                )}
+              </div>
+
+              {mapDays.length > 0 && (
+                <div class="mapbox">
+                  <div id="trip-map" class="map" role="region" aria-label={`מפת המסלול ב${g.name}`}></div>
+                </div>
+              )}
+
+              <div class="days-head"><button type="button" class="more" id="toggleAll">פתיחת כל הימים</button></div>
+              <ol class="days">
+                {g.days.map((d, i) => (
+                  <li class="day" style={`--band:${bandOf(d)[0]};--band2:${bandOf(d)[1]}`}>
+                    <span class="day__dot" aria-hidden="true">{d.icon ?? i + 1}</span>
+                    <div class="day__card" id={`day-${i + 1}`}>
+                      <div class="day__band"></div>
+                      <div class="day__top">
+                        <button type="button" class="day__btn" aria-expanded={i === 0 ? "true" : "false"} aria-controls={`day-body-${i + 1}`}>
+                          <span class="day__meta">
+                            <b>יום {i + 1}</b>
+                            {d.date && <span>{d.date}</span>}
+                            <span>· {d.stops.length} עצירות</span>
+                            {d.badge && <span class="badge" style={d.badgeStyle ? `background:${d.badgeStyle.bg};color:${d.badgeStyle.color}` : undefined}>{d.badge}</span>}
+                          </span>
+                          <span class="day__title">{d.title}</span>
+                          <span class="day__peek">{[d.where, d.stops.slice(0, 3).map(s => s.title).join(" · ")].filter(Boolean).join(" · ")}</span>
+                          <span class="day__chev" aria-hidden="true">{i === 0 ? "▲" : "▾"}</span>
+                        </button>
+                        {d.photo && <Photo src={d.photo.image} alt={d.photo.alt} widths={[192, 288]} sizes="96px" class="day__thumb" />}
+                      </div>
+                      <div class="day__body" id={`day-body-${i + 1}`} hidden={i !== 0}>
+                        {d.stops.map(s => (
+                          <div class="stop"><span class="stop__t">{s.time}</span><div><b>{s.title}</b>{s.text && <p>{s.text}</p>}</div></div>
+                        ))}
+                        {d.tips.map(t => <p class="note">טיפ: {t}</p>)}
+                        {d.stay && <p class="note note--stay">לינה: {d.stay}</p>}
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+
+          {g.attractions.length > 0 && (
+            <section id="todo" class="section" aria-labelledby="todo-h">
+              <h2 id="todo-h">{g.headings.attractions.title}</h2>
+              <ul class="places">
+                {g.attractions.map(a => (
+                  <li class="place">
+                    <span class="place__icon" aria-hidden="true">{a.icon ?? "📍"}</span>
+                    <h3>{a.url ? <a href={a.url}>{a.name}</a> : a.name}</h3>
+                    {a.text && <p>{a.text}</p>}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {(g.stays.length > 0 || g.partners.staysMap || g.airport || partnerLinks.length > 0) && (
+            <section id="stay" class="section" aria-labelledby="stay-h">
+              <h2 id="stay-h">איפה ישנו</h2>
+              {g.staysIntro && <p class="lede">{g.staysIntro}</p>}
+              {g.partners.staysMap && (
+                <div>
+                  <div class="staymap"><iframe src={g.partners.staysMap} title={`מפת מלונות ב${g.name}`} loading="lazy"></iframe></div>
+                  <p class="disclose">ⓘ מפת המלונות כוללת קישורי שותפים: אם תזמינו דרכה נקבל עמלה קטנה. המחיר שלכם לא משתנה.</p>
+                </div>
+              )}
+              {g.stays.map(s => (
+                <div class="stay">
+                  <div class="stay__row">
+                    <div><h3>{s.name}</h3>{s.text && <p class="lede">📍 {s.text}</p>}</div>
+                    {s.url && <a class="btn btn--teal" href={s.url} target="_blank" rel={s.partner ? "sponsored noopener" : "noopener"}>בדיקת זמינות ←</a>}
+                  </div>
+                  {s.partner && <p class="disclose">ⓘ קישור שותפים: אם תזמינו דרכו נקבל עמלה קטנה. המחיר שלכם לא משתנה.</p>}
+                </div>
+              ))}
+              {g.airport && (
+                <div class="stay stay--soft">
+                  <div class="stay__row">
+                    <div><h3>🛬 לינה ליד שדה התעופה</h3><p class="lede">{g.airport.text}</p></div>
+                    <a class="btn btn--ghost-teal" href={g.airport.url}>{g.airport.label}</a>
+                  </div>
+                </div>
+              )}
+              {partnerLinks.map(l => (
+                <div class="stay stay--soft">
+                  <div class="stay__row">
+                    <div><h3>{l.icon} {l.title}</h3>{l.text && <p class="lede">{l.text}</p>}</div>
+                    <a class="btn btn--ghost-teal" href={l.url} target={l.url.startsWith("http") ? "_blank" : undefined} rel={l.partner ? "sponsored noopener" : "noopener"}>{l.label}</a>
+                  </div>
+                  {l.partner && <p class="disclose">ⓘ קישור שותפים: אם תזמינו דרכו נקבל עמלה קטנה. המחיר שלכם לא משתנה.</p>}
+                </div>
+              ))}
+            </section>
+          )}
+
+          {g.themeParks && (
+            <section id="parks" class="section" aria-labelledby="parks-h">
+              <h2 id="parks-h">🎢 פארקי שעשועים</h2>
+              {g.themeParks.intro && <p class="lede">{g.themeParks.intro}</p>}
+              <div class="parksmap"><iframe src={`/theme-parks.html?cc=${g.themeParks.cc}&embed=map`} title={`מפת פארקי שעשועים: ${g.name}`} loading="lazy"></iframe></div>
+              <a class="more" href={`/theme-parks.html?cc=${g.themeParks.cc}`} data-track="ThemeParks-CTA-Click" data-track-props={JSON.stringify({ source: `${entry.id}-embed-title`, country: g.themeParks.cc, target: "theme-parks" })}>למדריך פארקי אירופה המלא ←</a>
+            </section>
+          )}
+
+          {g.tips.length > 0 && (
+            <section id="tips" class="section" aria-labelledby="tips-h">
+              <h2 id="tips-h">טיפים חשובים</h2>
+              {tipGroups.map(grp => (
+                <div class="tipgroup">
+                  {grp.name && <h3>{grp.name}</h3>}
+                  <ul class="tips">{grp.tips.map(t => <li><span aria-hidden="true">{t.icon ?? "•"}</span><span>{t.text}</span></li>)}</ul>
+                </div>
+              ))}
+              {otherLinks.map(l => (
+                <a class="linkcard" href={l.url}>
+                  <span class="linkcard__icon" aria-hidden="true">{l.icon}</span>
+                  <span><b>{l.title}</b>{l.text && <span class="linkcard__text">{l.text}</span>}</span>
+                  <span class="linkcard__go">{l.label}</span>
+                </a>
+              ))}
+            </section>
+          )}
+
+          {g.gallery.length > 0 && (
+            <section id="gallery" class="section" aria-labelledby="gallery-h">
+              <h2 id="gallery-h">📸 גלריית תמונות</h2>
+              <ul class="gallery">
+                {g.gallery.map((p, i) => (
+                  <li><button type="button" class="gallery__item" data-index={i} aria-label={`הגדלת תמונה: ${p.alt}`}><Photo src={p.image} alt={p.alt} widths={[320, 480, 640]} sizes="(max-width: 600px) 50vw, 240px" /></button></li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {gtk && (
+            <section id="know" class="section" aria-labelledby="know-h">
+              <h2 id="know-h">{gtk.title_he}</h2>
+              {gtk.lead_he && <p class="lede">{gtk.lead_he}</p>}
+              <div class="gtk">
+                {gtk.items.map(it => (
+                  <article><h3>{it.title_he}</h3><p>{it.summary_he}</p>{it.tips_url && <a href={localUrl(it.tips_url)} data-track="GoodToKnow-CardClick" data-track-props={JSON.stringify({ country: g.country, href: localUrl(it.tips_url), card_id: it.id, card_title: it.title_he, card_position: String(gtk.items.indexOf(it) + 1), total_cards: String(gtk.items.length) })}>להרחבה ←</a>}</article>
+                ))}
+              </div>
+              <a class="more" href="/tips.html" data-track="GoodToKnow-CTA" data-track-props={JSON.stringify({ country: g.country, href: "/tips.html", total_cards: String(gtk.items.length) })}>לדף הטיפים המלא ←</a>
+              {g.phrasebook && <button type="button" class="btn btn--teal" data-open-pb>🗣️ {g.phrasebook.title} ({phraseCount} ביטויים)</button>}
+            </section>
+          )}
+
+          {g.faq.length > 0 && (
+            <section id="faq" class="section" aria-labelledby="faq-h">
+              <h2 id="faq-h">שאלות נפוצות</h2>
+              {g.faq.map(f => <details class="faq"><summary>{f.q}</summary><p>{f.a}</p></details>)}
+            </section>
+          )}
+
+          {g.feedbackForm && <FeedbackWidget formId={g.feedbackForm} page={entry.id} />}
+
+          <section class="closing">
+            <h2>רוצים טיול כזה, מותאם אליכם?</h2>
+            <p>{planText}</p>
+            <a class="btn btn--amber" href="/packages.html">לחבילות התכנון</a>
+          </section>
+        </div>
+
+        <aside class="rail">
+          <nav class="toc" aria-label="בעמוד הזה">
+            <p class="toc__label">בעמוד הזה</p>
+            <ol>{sections.map(s => <li><a href={`#${s.id}`} data-id={s.id}>{s.label}</a></li>)}</ol>
+          </nav>
+          <div class="rail__help">
+            <h3>{g.sidebar?.title ?? "רוצים מסלול מותאם?"}</h3>
+            <p>{planText}</p>
+            <a class="btn btn--amber" href="/packages.html">לחבילות התכנון</a>
+            <a class="btn btn--wa" href={whatsappLink(`אני מתעניין בטיול ל${g.name} עם ילדים`)} target="_blank" rel="noopener">וואטסאפ</a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <Fragment slot="after">
+    <div class="gd-actionbar"><a class="btn btn--wa" href={whatsappLink(waText)} target="_blank" rel="noopener">שאלה בוואטסאפ</a><a class="btn btn--teal" href="/packages.html">לתכנון טיול כזה</a></div>
+    {g.phrasebook && (
+      <>
+        <button type="button" class="gd-pbfab" data-open-pb aria-label={g.phrasebook.title} title={g.phrasebook.title}>🗣️</button>
+        <div class="gd-sheet" id="pbSheet" hidden>
+          <div class="gd-sheet__panel" role="dialog" aria-modal="true" aria-labelledby="pbTitle">
+            <div class="gd-sheet__head"><h2 id="pbTitle">{g.phrasebook.title}</h2><button type="button" class="gd-sheet__close" id="pbClose" aria-label="סגירה">✕</button></div>
+            <div class="gd-cats" role="group" aria-label="קטגוריות">
+              <button type="button" data-cat="all" aria-pressed="true">הכל</button>
+              {g.phrasebook.groups.map(grp => <button type="button" data-cat={grp.id} aria-pressed="false">{grp.name}</button>)}
+            </div>
+            {g.phrasebook.groups.map(grp => (
+              <div class="gd-pbgroup" data-cat={grp.id}>
+                <h3>{grp.name}</h3>
+                {grp.phrases.map(p => <div class="gd-phr"><span>{p.he}</span><span>{p.say}<small lang="und">{p.local}</small></span></div>)}
+                {grp.note && <p class="note">מספרי חירום: {grp.note}</p>}
+              </div>
+            ))}
+          </div>
+        </div>
+      </>
+    )}
+    {g.gallery.length > 0 && (
+      <div class="gd-lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="גלריית תמונות">
+        <button type="button" class="gd-lightbox__close" id="lbClose" aria-label="סגירה">✕</button>
+        <button type="button" class="gd-lightbox__nav gd-lightbox__prev" id="lbPrev" aria-label="התמונה הקודמת">›</button>
+        <img id="lbImg" alt="" />
+        <button type="button" class="gd-lightbox__nav gd-lightbox__next" id="lbNext" aria-label="התמונה הבאה">‹</button>
+        <script type="application/json" id="galleryData" set:html={JSON.stringify(galleryFull).replace(/</g, "\\u003c")} />
+      </div>
+    )}
+    {mapDays.length > 0 && <script type="application/json" id="tripMapData" set:html={mapData} />}
+  </Fragment>
+</BaseLayout>
+
+<script>
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T | null;
+  const reduce = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---- analytics: links marked data-track send their Plausible event (same names as the live guides) ----
+  document.addEventListener("click", e => {
+    const a = (e.target as HTMLElement).closest<HTMLElement>("[data-track]");
+    if (!a) return;
+    try { (window as unknown as { plausible?: (n: string, o: object) => void }).plausible?.(a.dataset.track!, { props: JSON.parse(a.dataset.trackProps || "{}") }); } catch { /* analytics never breaks the page */ }
+  });
+
+  // ---- story: first paragraph, rest on request (all visible without script) ----
+  (() => {
+    const story = $("story"), more = $("storyMore");
+    if (!story || !more) return;
+    const rest = [...story.querySelectorAll("p")].slice(1);
+    if (!rest.length) return;
+    rest.forEach(p => (p.hidden = true));
+    more.hidden = false;
+    more.addEventListener("click", () => {
+      const open = more.getAttribute("aria-expanded") === "true";
+      rest.forEach(p => (p.hidden = open));
+      more.setAttribute("aria-expanded", String(!open));
+      more.textContent = open ? "להמשך הסיפור ↓" : "פחות ↑";
+    });
+  })();
+
+  // ---- day cards, route strip, open all ----
+  const btns = [...document.querySelectorAll<HTMLButtonElement>(".day__btn")];
+  const cards = [...document.querySelectorAll<HTMLElement>(".day__card")];
+  const stops = [...document.querySelectorAll<HTMLButtonElement>(".stopbtn")];
+  const setOpen = (i: number, open: boolean) => {
+    const b = btns[i]; if (!b) return;
+    const body = $(b.getAttribute("aria-controls") || ""); if (body) body.hidden = !open;
+    b.setAttribute("aria-expanded", String(open));
+    const chev = b.querySelector(".day__chev"); if (chev) chev.textContent = open ? "▲" : "▾";
+  };
+  btns.forEach((b, i) => b.addEventListener("click", () => setOpen(i, b.getAttribute("aria-expanded") !== "true")));
+  function openDay(i: number, scroll: boolean) {
+    setOpen(i, true);
+    cards.forEach((c, j) => c.classList.toggle("is-active", j === i));
+    stops.forEach((s, j) => (j === i ? s.setAttribute("aria-current", "true") : s.removeAttribute("aria-current")));
+    if (scroll) cards[i]?.scrollIntoView({ behavior: reduce() ? "auto" : "smooth", block: "center" });
+  }
+  stops.forEach(s => s.addEventListener("click", () => openDay(Number(s.dataset.day), true)));
+  let allOpen = false;
+  $("toggleAll")?.addEventListener("click", e => {
+    allOpen = !allOpen;
+    btns.forEach((_, i) => setOpen(i, allOpen));
+    (e.currentTarget as HTMLElement).textContent = allOpen ? "סגירת כל הימים" : "פתיחת כל הימים";
+  });
+
+  // ---- contents rail: highlight the section being read ----
+  (() => {
+    const links = [...document.querySelectorAll<HTMLAnchorElement>(".toc a")];
+    if (!links.length || !("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      links.forEach(a => { const on = a.dataset.id === e.target.id; a.classList.toggle("is-current", on); on ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"); });
+    }), { rootMargin: "-30% 0px -60% 0px" });
+    links.forEach(a => { const s = $(a.dataset.id || ""); if (s) io.observe(s); });
+  })();
+
+  // ---- route map (Leaflet + CARTO, as on the live guides), loads when near the screen ----
+  (() => {
+    const el = $("trip-map"), dataEl = $("tripMapData");
+    if (!el || !dataEl) return;
+    type Day = { id: string; day: number; label: string; emoji: string; lat: number; lng: number; color: string; title: string };
+    const data = JSON.parse(dataEl.textContent || "{}") as { tiles: { url: string; attribution: string }; center: { lat: number; lng: number }; zoom: number; days: Day[] };
+    const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+    const load = () => new Promise<void>((res, rej) => {
+      if ((window as unknown as { L?: unknown }).L) return res();
+      const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"; s.onload = () => res(); s.onerror = rej; document.head.appendChild(s);
+    });
+    const start = () => load().then(() => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const L = (window as any).L;
+      const map = L.map(el, { center: [data.center.lat, data.center.lng], zoom: data.zoom, scrollWheelZoom: false });
+      L.tileLayer(data.tiles.url, { attribution: data.tiles.attribution, maxZoom: 18 }).addTo(map);
+      L.polyline(data.days.map(d => [d.lat, d.lng]), { color: "#E8A045", weight: 2.5, dashArray: "6,5", opacity: 0.8 }).addTo(map);
+      const bounds: [number, number][] = [];
+      data.days.forEach(d => {
+        bounds.push([d.lat, d.lng]);
+        const icon = L.divIcon({ className: "", iconSize: [40, 40], iconAnchor: [20, 20], html: `<div style="width:40px;height:40px;border-radius:50%;background:#fff;border:3px solid ${d.color};display:grid;place-items:center;font:700 14px Rubik,sans-serif;color:#124d52;box-shadow:0 3px 10px rgba(0,0,0,.2)">${d.day}</div>` });
+        const popup = document.createElement("div");
+        popup.dir = "rtl"; popup.style.cssText = "font-family:Rubik,sans-serif;min-width:150px";
+        popup.innerHTML = `<div style="font-size:12px;color:#777">יום ${d.day}</div><div style="font-weight:600;color:${d.color}">${esc(d.emoji)} ${esc(d.label)}</div><div style="font-size:13px;color:#555;margin:2px 0 8px">${esc(d.title)}</div>`;
+        const go = document.createElement("button");
+        go.type = "button"; go.textContent = "לפרטי היום ↓";
+        go.style.cssText = `width:100%;background:${d.color};color:#fff;border:0;border-radius:8px;padding:6px;font:600 12px Rubik,sans-serif;cursor:pointer`;
+        go.addEventListener("click", () => { map.closePopup(); openDay(d.day - 1, true); });
+        popup.appendChild(go);
+        L.marker([d.lat, d.lng], { icon }).addTo(map).bindPopup(popup);
+      });
+      if (bounds.length > 1) map.fitBounds(bounds, { padding: [30, 30] });
+    }).catch(() => { el.textContent = "המפה לא נטענה כרגע."; });
+    if ("IntersectionObserver" in window) { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); start(); } }, { rootMargin: "400px" }); io.observe(el); }
+    else start();
+  })();
+
+  // ---- gallery lightbox ----
+  (() => {
+    const box = $("lightbox"), img = $<HTMLImageElement>("lbImg"), dataEl = $("galleryData");
+    if (!box || !img || !dataEl) return;
+    const items = JSON.parse(dataEl.textContent || "[]") as { src: string; alt: string }[];
+    let at = 0, opener: HTMLElement | null = null;
+    const show = (i: number) => { at = (i + items.length) % items.length; img.src = items[at]!.src; img.alt = items[at]!.alt; };
+    const close = () => { box.hidden = true; document.body.style.overflow = ""; opener?.focus(); };
+    document.querySelectorAll<HTMLButtonElement>(".gallery__item").forEach(b => b.addEventListener("click", () => { opener = b; show(Number(b.dataset.index)); box.hidden = false; document.body.style.overflow = "hidden"; $("lbClose")?.focus(); }));
+    $("lbClose")?.addEventListener("click", close);
+    $("lbPrev")?.addEventListener("click", () => show(at - 1));
+    $("lbNext")?.addEventListener("click", () => show(at + 1));
+    box.addEventListener("click", e => { if (e.target === box) close(); });
+    document.addEventListener("keydown", e => {
+      if (box.hidden) return;
+      if (e.key === "Escape") close();
+      else if (e.key === "ArrowLeft") show(at + 1);
+      else if (e.key === "ArrowRight") show(at - 1);
+    });
+  })();
+
+  // ---- phrasebook sheet ----
+  (() => {
+    const sheet = $("pbSheet"), close = $("pbClose");
+    if (!sheet) return;
+    let opener: HTMLElement | null = null;
+    const open = (from: HTMLElement) => { opener = from; sheet.hidden = false; document.body.style.overflow = "hidden"; close?.focus(); };
+    const shut = () => { sheet.hidden = true; document.body.style.overflow = ""; opener?.focus(); };
+    document.querySelectorAll<HTMLElement>("[data-open-pb]").forEach(b => b.addEventListener("click", () => open(b)));
+    close?.addEventListener("click", shut);
+    sheet.addEventListener("click", e => { if (e.target === sheet) shut(); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && !sheet.hidden) shut(); });
+    sheet.querySelectorAll<HTMLButtonElement>(".gd-cats button").forEach(b => b.addEventListener("click", () => {
+      sheet.querySelectorAll(".gd-cats button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+      sheet.querySelectorAll<HTMLElement>(".gd-pbgroup").forEach(grp => (grp.hidden = b.dataset.cat !== "all" && grp.dataset.cat !== b.dataset.cat));
+    }));
+  })();
+</script>
+
+<style>
+  .gd { --r-sm: 10px; --r-md: 14px; --r-lg: 20px; --muted: #5d625f; --shadow: 0 6px 24px rgba(18, 77, 82, .10); line-height: 1.75; }
+  .gd h1, .gd h2, .gd h3 { font-family: var(--font-heading); font-weight: 400; line-height: 1.2; text-wrap: balance; color: var(--teal-dark); }
+  .gd a { color: var(--teal); }
+
+  .hero { position: relative; margin-top: 16px; border-radius: var(--r-lg); overflow: hidden; min-height: 420px; display: grid; align-items: end; background: var(--teal-dark); }
+  .hero :global(.hero__img), .hero :global(picture) { position: absolute; inset: 0; }
+  .hero :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 30, 40, .15) 0%, rgba(10, 30, 40, .78) 78%); }
+  .hero__inner { position: relative; z-index: 1; padding: 28px clamp(18px, 4vw, 40px) 26px; display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr) 340px; align-items: end; }
+  .hero__credit { position: absolute; z-index: 1; bottom: 6px; inset-inline-end: 12px; font-size: 11px; color: rgba(255,255,255,.75); }
+  .gd .hero__credit a { color: rgba(255,255,255,.85); }
+  .crumbs { font-size: 13.5px; color: rgba(255,255,255,.85); display: flex; gap: 6px; }
+  .gd .crumbs a { color: #fff; }
+  .gd .hero h1 { color: #fff; font-size: clamp(2rem, 5vw, 3.2rem); margin-top: 6px; }
+  .hero__sub { color: rgba(255,255,255,.92); max-width: 52ch; margin-top: 8px; font-size: 1.05rem; }
+  .hero__ctas { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+  .gd .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 20px; border-radius: 999px; font-weight: 600; text-decoration: none; border: 0; cursor: pointer; font-family: inherit; font-size: 15px; }
+  .gd .btn--amber { background: var(--amber); color: #2b1d07; }
+  .gd .btn--ghost { background: rgba(255,255,255,.14); color: #fff; border: 1.5px solid rgba(255,255,255,.5); }
+  .gd .btn--teal { background: var(--teal); color: #fff; }
+  .gd .btn--wa { background: var(--whatsapp); color: #fff; }
+
+  .glance { background: #fff; border-radius: var(--r-md); padding: 16px 18px; box-shadow: var(--shadow); display: grid; gap: 12px; }
+  .gd .glance h2 { font-size: 1.15rem; }
+  .glance dl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; }
+  .glance dt { font-size: 12.5px; color: var(--muted); }
+  .glance dd { font-weight: 600; font-size: 15px; }
+  .months { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; }
+  .months span { font-size: 10.5px; text-align: center; padding: 4px 0; border-radius: 5px; background: var(--sand); color: #8a8a86; }
+  .months span.on { background: var(--dest); color: #fff; font-weight: 600; }
+  .glance__label { font-size: 12.5px; color: var(--muted); margin-bottom: 4px; }
+
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 40px; padding-block: 34px 72px; align-items: start; }
+  .main { display: grid; gap: 52px; min-width: 0; }
+  .section { display: grid; gap: 16px; scroll-margin-top: calc(var(--nav-height) + 16px); }
+  .gd .section > h2 { font-size: clamp(1.5rem, 3vw, 1.9rem); }
+  .lede { color: var(--muted); max-width: 64ch; }
+
+  .rail { position: sticky; top: calc(var(--nav-height) + 16px); display: grid; gap: 14px; }
+  .toc { background: #fff; border: 1px solid var(--sand-dark); border-radius: var(--r-md); padding: 14px; }
+  .toc__label { font-size: 12.5px; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+  .toc ol { list-style: none; padding: 0; display: grid; gap: 2px; }
+  .gd .toc a { display: block; padding: 7px 10px; border-radius: 9px; text-decoration: none; color: var(--charcoal); font-size: 14.5px; border-inline-start: 3px solid transparent; }
+  .gd .toc a:hover { background: var(--sand); }
+  .gd .toc a.is-current { background: rgba(26,107,114,.08); color: var(--teal); font-weight: 600; border-inline-start-color: var(--teal); }
+  .rail__help { background: var(--teal); color: #fff; border-radius: var(--r-md); padding: 16px; display: grid; gap: 10px; }
+  .gd .rail__help h3 { color: #fff; font-size: 1.1rem; }
+  .rail__help p { font-size: 14.5px; opacity: .9; }
+
+  .summary { background: #fff; border: 1px solid var(--sand-dark); border-radius: var(--r-md); padding: 20px 22px; display: grid; gap: 12px; }
+  .story { display: grid; gap: 12px; max-width: 68ch; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; }
+  .chips li { background: color-mix(in srgb, var(--dest) 9%, #fff); border: 1px solid color-mix(in srgb, var(--dest) 25%, #fff); border-radius: 999px; padding: 3px 12px; font-size: 14px; }
+  .more { color: var(--teal); background: none; border: 0; font-weight: 600; padding: 0; justify-self: start; min-height: 32px; cursor: pointer; font: inherit; font-weight: 600; }
+
+  .route { background: #fff; border: 1px solid var(--sand-dark); border-radius: var(--r-md); padding: 16px 14px 12px; display: grid; gap: 8px; }
+  .route__head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .gd .route__head h3 { font-size: 1.05rem; }
+  .route__hint, .credits { font-size: 12px; color: var(--muted); }
+  .gd .credits a { color: var(--muted); }
+  .route__scroll { overflow-x: auto; padding: 6px 2px 4px; }
+  .route ol { list-style: none; padding: 0; display: flex; min-width: max-content; }
+  .route li { position: relative; width: 150px; flex: none; display: flex; justify-content: center; }
+  .route li + li::before { content: ""; position: absolute; top: 46px; inset-inline-end: 50%; width: 100%; border-top: 2.5px dashed var(--amber); }
+  .stopbtn { position: relative; z-index: 1; background: none; border: 0; padding: 0 6px; display: grid; justify-items: center; gap: 4px; text-align: center; cursor: pointer; font: inherit; color: inherit; }
+  .stopbtn__ring { width: 128px; height: 92px; border-radius: 14px; overflow: hidden; display: grid; place-items: center; font-size: 28px; background: #fff; border: 3px solid var(--band, var(--dest)); box-shadow: 0 4px 14px rgba(0,0,0,.12); transition: transform .2s, box-shadow .2s; }
+  .stopbtn__ring :global(picture), .stopbtn__ring :global(img) { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .stopbtn__ring--empty { background: repeating-linear-gradient(135deg, var(--sand) 0 10px, #efe5cc 10px 20px); }
+  .stopbtn__day { font-size: 12px; font-weight: 700; color: #fff; background: var(--band, var(--dest)); border-radius: 999px; padding: 0 9px; margin-top: -12px; position: relative; }
+  .stopbtn__name { font-size: 13.5px; font-weight: 600; line-height: 1.3; color: var(--charcoal); max-width: 130px; }
+  .stopbtn__date { font-size: 12px; color: var(--muted); }
+  .stopbtn:hover .stopbtn__ring, .stopbtn[aria-current="true"] .stopbtn__ring { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,.18); }
+
+  .mapbox { border-radius: var(--r-md); overflow: hidden; border: 1px solid var(--sand-dark); }
+  .map { height: 380px; background: var(--sand); }
+
+  .days-head { display: flex; justify-content: flex-end; }
+  .days { list-style: none; padding: 0; display: grid; gap: 12px; position: relative; }
+  .days::before { content: ""; position: absolute; inset-block: 22px; inset-inline-start: 21px; width: 2px; background: var(--sand-dark); }
+  .day { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; position: relative; }
+  .day__dot { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: #fff; border: 2px solid var(--band, var(--dest)); font-size: 19px; z-index: 1; }
+  .day__card { background: #fff; border: 1px solid var(--sand-dark); border-radius: var(--r-md); overflow: hidden; scroll-margin-top: calc(var(--nav-height) + 16px); }
+  .day__card.is-active { box-shadow: 0 0 0 2px var(--band, var(--dest)); }
+  .day__band { height: 5px; background: linear-gradient(90deg, var(--band, var(--dest)), var(--band2, var(--dest-dark))); }
+  .day__top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: start; }
+  .day__btn { width: 100%; text-align: start; background: none; border: 0; padding: 12px 16px; padding-inline-end: 44px; display: grid; gap: 2px; position: relative; cursor: pointer; font: inherit; color: inherit; }
+  .day__chev { position: absolute; inset-inline-end: 16px; top: 14px; color: var(--teal); font-size: 15px; }
+  .day__meta { font-size: 13px; color: var(--muted); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .day__meta b { color: var(--teal); }
+  .day__title { font-family: var(--font-heading); font-size: 1.2rem; color: var(--charcoal); }
+  .day__peek { font-size: 14px; color: var(--muted); }
+  .badge { font-size: 12px; font-weight: 600; border-radius: 999px; padding: 1px 9px; background: var(--sand); }
+  .day__top :global(.day__thumb) { width: 96px; height: 70px; border-radius: 10px; object-fit: cover; margin: 12px 0 0; margin-inline-end: 16px; }
+  .day__body { padding: 0 16px 14px; display: grid; gap: 8px; }
+  .day__body[hidden] { display: none; }
+  .stop { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 10px; padding-block: 8px; border-top: 1px dashed var(--sand-dark); }
+  .stop__t { font-size: 13px; font-weight: 700; color: var(--teal); font-variant-numeric: tabular-nums; }
+  .stop b { display: block; }
+  .stop p { font-size: 15px; color: var(--muted); line-height: 1.6; }
+  .note { font-size: 14.5px; background: color-mix(in srgb, var(--amber) 13%, #fff); border-radius: var(--r-sm); padding: 8px 12px; }
+  .note--stay { background: var(--sand); }
+
+  .places { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+  .place { background: #fff; border: 1px solid var(--sand-dark); border-radius: var(--r-md); padding: 16px; display: grid; gap: 6px; align-content: start; }
+  .place__icon { font-size: 26px; }
+  .gd .place h3 { font-size: 1.08rem; color: var(--charcoal); }
+  .place p { font-size: 15px; color: var(--muted); line-height: 1.6; }
+
+  .staymap { border-radius: var(--r-md); overflow: hidden; border: 1px solid var(--sand-dark); background: var(--sand); }
+  .staymap iframe { width: 100%; height: 428px; border: 0; display: block; }
+  .stay { background: #fff; border: 1px solid var(--sand-dark); border-radius: var(--r-md); padding: 16px; display: grid; gap: 10px; }
+  .stay__row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .gd .stay h3 { font-size: 1.15rem; color: var(--charcoal); }
+  .disclose { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+
+  .stay--soft { background: var(--cream); }
+  .gd .btn--ghost-teal { background: #fff; color: var(--teal); border: 1.5px solid var(--teal); }
+  .parksmap { border-radius: var(--r-md); overflow: hidden; border: 1px solid var(--sand-dark); background: var(--sand); }
+  .parksmap iframe { width: 100%; height: 460px; border: 0; display: block; }
+  .tipgroup { display: grid; gap: 8px; }
+  .linkcard { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; align-items: center; background: var(--sand); border: 1px solid var(--sand-dark); border-radius: var(--r-md); padding: 14px 16px; text-decoration: none; color: var(--charcoal); }
+  .linkcard__icon { font-size: 24px; grid-row: span 2; }
+  .linkcard b { display: block; }
+  .linkcard__text { display: block; font-size: 14.5px; color: var(--muted); }
+  .gd .linkcard__go { color: var(--teal); font-weight: 600; font-size: 14.5px; }
+  .linkcard:hover { border-color: var(--teal); }
+  .gd .tipgroup h3 { font-size: 1.05rem; color: var(--teal-dark); margin-top: 6px; }
+  .gallery { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+  .gallery__item { display: block; width: 100%; aspect-ratio: 4 / 3; padding: 0; border: 0; border-radius: 12px; overflow: hidden; cursor: zoom-in; background: var(--sand); }
+  .gallery__item :global(picture), .gallery__item :global(img) { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .4s; }
+  .gallery__item:hover :global(img) { transform: scale(1.05); }
+  .tips { list-style: none; padding: 0; display: grid; gap: 8px; }
+  .tips li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 8px; background: #fff; border: 1px solid var(--sand-dark); border-radius: var(--r-sm); padding: 10px 14px; }
+
+  .gtk { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(230px, 1fr); gap: 12px; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x mandatory; }
+  .gtk article { scroll-snap-align: start; background: var(--sand); border-radius: var(--r-md); padding: 14px; display: grid; gap: 6px; align-content: start; }
+  .gd .gtk h3 { font-size: 1.02rem; }
+  .gtk p { font-size: 14.5px; line-height: 1.6; }
+  .faq { background: #fff; border: 1px solid var(--sand-dark); border-radius: var(--r-sm); padding: 10px 14px; }
+  .faq summary { cursor: pointer; font-weight: 600; }
+
+  .closing { background: linear-gradient(135deg, var(--teal-dark), var(--teal)); color: #fff; border-radius: var(--r-lg); padding: 28px; display: grid; gap: 10px; justify-items: start; }
+  .gd .closing h2 { color: #fff; }
+
+  @media (max-width: 960px) {
+    .hero__inner { grid-template-columns: 1fr; }
+    .layout { grid-template-columns: 1fr; gap: 28px; padding-bottom: 110px; }
+    .rail { position: static; order: -1; }
+    .rail__help { display: none; }
+  }
+  @media (max-width: 520px) {
+    .hero { min-height: 0; }
+    .stop { grid-template-columns: 1fr; gap: 2px; }
+    .day__top :global(.day__thumb) { width: 72px; height: 54px; }
+    .route li { width: 130px; }
+    .stopbtn__ring { width: 112px; height: 80px; }
+    .route li + li::before { top: 40px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .stopbtn__ring { transition: none; } }
+</style>
+
+<style is:global>
+  /* Phone action bar, phrasebook button and sheet (outside the page wrapper). */
+  .gd-actionbar { display: none; }
+  .gd-actionbar .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 16px; border-radius: 999px; font-weight: 600; text-decoration: none; }
+  .gd-actionbar .btn--teal { background: var(--teal); color: #fff; }
+  .gd-actionbar .btn--wa { background: var(--whatsapp); color: #fff; }
+  .gd-pbfab { position: fixed; z-index: 900; bottom: calc(90px + env(safe-area-inset-bottom, 0px)); left: max(24px, env(safe-area-inset-left, 0px)); width: 52px; height: 52px; border-radius: 50%; background: var(--sand); color: var(--teal-dark); border: 1.5px solid var(--sand-dark); font-size: 24px; display: grid; place-items: center; box-shadow: 0 2px 10px rgba(0,0,0,.1); cursor: pointer; }
+  .gd-sheet { position: fixed; inset: 0; z-index: 1100; display: grid; align-items: end; background: rgba(18, 40, 45, .45); }
+  .gd-sheet[hidden] { display: none; }
+  .gd-sheet__panel { background: var(--cream); border-radius: 20px 20px 0 0; max-height: 80vh; overflow: auto; padding: 16px max(16px, env(safe-area-inset-left, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)); width: min(720px, 100%); margin-inline: auto; display: grid; gap: 10px; }
+  .gd-sheet__head { display: flex; justify-content: space-between; align-items: center; }
+  .gd-sheet__head h2 { font-family: var(--font-heading); font-weight: 400; color: var(--teal-dark); }
+  .gd-sheet__close { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--sand); font-size: 18px; cursor: pointer; }
+  .gd-cats { display: flex; gap: 6px; flex-wrap: wrap; }
+  .gd-cats button { border: 1.5px solid var(--sand-dark); background: #fff; border-radius: 999px; padding: 4px 12px; min-height: 36px; cursor: pointer; font: inherit; }
+  .gd-cats button[aria-pressed="true"] { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .gd-pbgroup[hidden] { display: none; }
+  .gd-lightbox { position: fixed; inset: 0; z-index: 1200; background: rgba(0,0,0,.9); display: grid; place-items: center; padding: 16px; }
+  .gd-lightbox[hidden] { display: none; }
+  .gd-lightbox img { max-width: 92vw; max-height: 86vh; object-fit: contain; border-radius: 8px; }
+  .gd-lightbox__close { position: absolute; top: max(16px, env(safe-area-inset-top, 0px)); left: 16px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,.15); color: #fff; font-size: 20px; cursor: pointer; }
+  .gd-lightbox__nav { position: absolute; top: 50%; transform: translateY(-50%); width: 48px; height: 48px; border-radius: 50%; border: 0; background: rgba(255,255,255,.15); color: #fff; font-size: 28px; cursor: pointer; }
+  .gd-lightbox__prev { right: 16px; }
+  .gd-lightbox__next { left: 16px; }
+  .gd-pbgroup h3 { font-size: 1rem; margin-top: 8px; color: var(--teal-dark); }
+  .gd-phr { display: grid; grid-template-columns: 1fr 1.2fr; gap: 10px; padding: 8px 0; border-top: 1px solid var(--sand-dark); }
+  .gd-phr span:last-child { color: var(--teal-dark); }
+  .gd-phr small { display: block; color: #5d625f; direction: ltr; text-align: end; }
+  .gd-sheet .note { font-size: 14.5px; background: color-mix(in srgb, var(--amber) 13%, #fff); border-radius: 10px; padding: 8px 12px; margin-top: 8px; }
+  @media (max-width: 960px) {
+    .gd-actionbar { display: flex; gap: 8px; position: fixed; inset-inline: 0; bottom: 0; z-index: 950; padding: 10px max(12px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); background: rgba(253,248,242,.96); border-top: 1px solid var(--sand-dark); backdrop-filter: blur(6px); }
+    .gd-actionbar .btn { flex: 1; }
+    /* Keep the floating buttons above the action bar */
+    .gd-pbfab { bottom: calc(150px + env(safe-area-inset-bottom, 0px)); }
+    .float-nav { bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important; }
+  }
+</style>

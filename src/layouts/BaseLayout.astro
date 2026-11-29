@@ -1,44 +1,79 @@
 ---
 /**
- * Shared page shell: Hebrew RTL, fonts, analytics, nav, footer, WhatsApp button, back-to-top.
- * SEO tags (W3) and the newsletter popup (W10) plug in here later.
+ * Shared page shell: Hebrew RTL, fonts, SEO tags, analytics, nav, footer, WhatsApp button, back-to-top.
+ * The newsletter popup (W10) plugs in here later.
  */
+import "../styles/fonts.css";
 import "../styles/global.css";
 import Nav from "../components/Nav.astro";
 import Footer from "../components/Footer.astro";
 import Icon from "../components/Icon.astro";
+import Seo, { type SeoProps } from "../components/Seo.astro";
+import Newsletter from "../components/Newsletter.astro";
+import AjaxForms from "../components/AjaxForms.astro";
 import { site, whatsappLink } from "../config/site";
 
-interface Props { title: string; description?: string }
-const { title, description } = Astro.props;
+type Props = SeoProps & {
+  readProgress?: boolean;
+  stay22?: boolean;
+  /** Bottom-right "all destinations" + "back to top" buttons, as on the live guides. */
+  floatNav?: boolean;
+  /** Floating WhatsApp button (live: packing page only). */
+  whatsappFloat?: boolean;
+  /** Newsletter pop-up (opens from "#newsletter" links). On by default, as on the live site. */
+  newsletter?: boolean;
+};
+const { readProgress, stay22, floatNav = false, whatsappFloat = false, newsletter = true, ...seo } = Astro.props;
+const stay22Id = stay22 ? site.partners.stay22.partnerId : null;
 ---
 <!doctype html>
 <html lang="he" dir="rtl">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>{title}</title>
-    {description && <meta name="description" content={description} />}
+    <Seo {...seo} />
     <link rel="icon" href="/logo.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&family=Secular+One&family=Assistant:wght@300;400;600&display=swap" />
-    <script defer data-domain={site.analytics.plausibleDomain} src="https://plausible.io/js/script.js"></script>
+    {/* Fonts are self-hosted (src/styles/fonts.css, public/fonts). Preload the two used on every page (Hebrew). */}
+    <link rel="preload" href="/fonts/rubik-normal-300-900-hebrew.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/secular-one-normal-400-hebrew.woff2" as="font" type="font/woff2" crossorigin />
+    {/* Plausible (cookieless): the site script from the Plausible dashboard; events sent before it loads are queued. */}
+    <script async src={`https://plausible.io/js/${site.analytics.plausibleScript}.js`}></script>
+    <script is:inline>window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};plausible.init()</script>
+    {stay22Id && <script is:inline define:vars={{ stay22Id }}>(function (s, t, a, y) { s.Stay22 = s.Stay22 || {}; s.Stay22.params = { lmaID: stay22Id }; var e = t.createElement(a), f = t.getElementsByTagName(a)[0]; e.async = 1; e.src = y; f.parentNode.insertBefore(e, f); })(window, document, "script", "https://scripts.stay22.com/letmeallez.js");</script>}
     <slot name="head" />
   </head>
   <body>
     <a class="skip-link" href="#main">דילוג לתוכן</a>
-    <Nav />
+    <Nav readProgress={readProgress} />
     <main id="main"><slot /></main>
     <Footer />
-    <a href={whatsappLink("היי, אני רוצה לשמוע על תכנון טיול!")} class="wa-float" aria-label="שלחו לנו הודעת וואטסאפ"><Icon name="whatsapp" /></a>
-    <button type="button" class="to-top" id="toTop" aria-label="חזרה לראש העמוד"><Icon name="up" /></button>
-    <script>
-      const toTop = document.getElementById("toTop");
-      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      window.addEventListener("scroll", () => toTop?.classList.toggle("visible", window.scrollY > 600), { passive: true });
-      toTop?.addEventListener("click", () => window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }));
-    </script>
+    <slot name="after" />
+    {newsletter && <Newsletter />}
+    <AjaxForms />
+    {whatsappFloat && <a href={whatsappLink("היי, אני רוצה לשמוע על תכנון טיול!")} class="wa-float" aria-label="שלחו לנו הודעת וואטסאפ"><Icon name="whatsapp" /></a>}
+    {floatNav && (
+      <div class="float-nav" id="floatNav">
+        <a href="/destinations.html" class="float-nav__btn float-nav__btn--destinations" aria-label="כל היעדים" title="כל היעדים">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        </a>
+        <button type="button" class="float-nav__btn float-nav__btn--top" id="floatNavTop" aria-label="חזור למעלה">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        </button>
+      </div>
+    )}
+    {floatNav && (
+      <script is:inline>
+        (function () {
+          var nav = document.getElementById("floatNav"), top = document.getElementById("floatNavTop");
+          if (!nav) return;
+          window.addEventListener("scroll", function () { nav.classList.toggle("visible", window.scrollY > 400); }, { passive: true });
+          if (top) top.addEventListener("click", function () {
+            var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+          });
+        })();
+      </script>
+    )}
   </body>
 </html>
 
