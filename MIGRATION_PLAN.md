@@ -85,3 +85,8 @@ Every old URL works; Lighthouse performance and accessibility at least 90 on mob
 - **Maps (live bug):** CARTO tiles need a key since 25 Sep 2026; without one they show "API KEY REQUIRED" (the live site's maps are affected). Tiles now come from one setting (site.ts -> maps.cartoKey): OpenStreetMap tiles until the owner adds a free CARTO key, then CARTO Voyager as before. Credits follow the provider.
 - Removed: layout-check test page, one-time conversion scripts (git history keeps them). Kept for W16: scripts/migrate-guide.mjs, scripts/add-guide-photos.mjs and legacy/.
 - Optional (owner): self-host the fonts (no request to Google Fonts).
+
+## W13 notes (28-29 Nov 2026)
+- Fonts self-hosted (scripts/fetch-fonts.mjs): no Google Fonts requests; also restores fonts several carried pages had lost (Cormorant Garamond, Heebo, Fraunces, Noto Serif Hebrew, Rubik 900).
+- Automated audit (scripts/qa-audit.mjs): fixed lazy photos on carried pages (Slovakia 1.9 MB -> 400 KB first load), duplicate id=main, unlabeled packing/questionnaire fields. Left for the owner (wording, same as live): 7 titles over 70 characters, 2 long descriptions, no description on about/terms/family_questionnaire.
+- Owner testing: local preview (npx astro preview --host, http://<computer-ip>:4321) + checklist page with saved results (https://claude.ai/artifact/3wLa4nuap5NoZ6xoHqWMwU).
