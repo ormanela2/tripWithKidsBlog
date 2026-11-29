@@ -30,6 +30,7 @@ const localUrl = (u: string) => (/^https?:/.test(u) ? u : `/${u.replace(/^\//, "
 const stopsCount = g.days.reduce((n, d) => n + d.stops.length, 0);
 const bandOf = (d: (typeof g.days)[number]) => d.band ?? ["var(--dest)", "var(--dest-dark)"];
 const credits = g.days.flatMap((d, i) => (d.photo?.credit ? [{ day: i + 1, alt: d.photo.alt, ...d.photo.credit }] : []));
+const placeGroups = [...new Set(g.attractions.map(a => a.group ?? ""))].map(name => ({ name, items: g.attractions.filter(a => (a.group ?? "") === name) }));
 const tipGroups = [...new Set(g.tips.map(t => t.group ?? ""))].map(name => ({ name, tips: g.tips.filter(t => (t.group ?? "") === name) }));
 const partnerLinks = g.links.filter(l => l.partner);
 const otherLinks = g.links.filter(l => !l.partner);
@@ -42,6 +43,7 @@ const mapData = JSON.stringify({ tiles, center: g.map?.center ?? { lat: mapDays[
 const sections = [
   { id: "why", label: `למה ${g.name} עם ילדים` },
   g.discountCards && { id: "cards", label: "כרטיסי הנחה" },
+  g.featureBox && { id: g.featureBox.id, label: g.featureBox.toc },
   g.days.length && { id: "days", label: "המסלול יום אחר יום" },
   g.attractions.length && { id: "todo", label: "מה לעשות עם ילדים" },
   (g.stays.length || g.partners.staysMap || g.airport || partnerLinks.length) && { id: "stay", label: "איפה ישנו" },
@@ -78,6 +80,8 @@ const waText = `היי, קראתי את ${g.title} ויש לי שאלה`;
             <div class="hero__ctas">
               <a class="btn btn--amber" href="/packages.html">לתכנון טיול כזה</a>
               <a class="btn btn--ghost" href={whatsappLink(waText)} target="_blank" rel="noopener">שאלה בוואטסאפ</a>
+              {g.featureBox?.heroLabel && <a class="btn btn--ghost" href={`#${g.featureBox.id}`}>{g.featureBox.heroLabel}</a>}
+              {g.weather && <button type="button" class="btn btn--ghost wx-chip" id="wxOpen" hidden aria-haspopup="dialog" aria-controls="wxPanel"><span id="wxIcon" aria-hidden="true"></span><span id="wxNow"></span><span class="wx-chip__more">תחזית ולבוש</span></button>}
               {g.hero.partnerCta && <a class="btn btn--ghost" href={g.hero.partnerCta.url} aria-label={g.hero.partnerCta.ariaLabel} data-track={g.hero.partnerCta.event} data-track-props={JSON.stringify(g.hero.partnerCta.props)}>🚗 {g.hero.partnerCta.label}</a>}
             </div>
           </div>
@@ -102,6 +106,18 @@ const waText = `היי, קראתי את ${g.title} ויש לי שאלה`;
         </div>
         {g.hero.osmCredit && <p class="hero__credit">מפה: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></p>}
       </header>
+      {g.weather && (
+        <dialog class="wx" id="wxPanel" aria-labelledby="wxTitle" data-lat={g.weather.lat} data-lng={g.weather.lng} data-tz={g.weather.tz} data-note={g.weather.note ?? ""} data-event={g.weather.event ?? ""}>
+          <div class="wx__head">
+            <h2 id="wxTitle">תחזית ולבוש {g.weather.place}</h2>
+            <form method="dialog"><button class="wx__close" aria-label="סגירה">✕</button></form>
+          </div>
+          <div id="wxDays" class="wx__days"></div>
+          <h3 class="wx__sub">מה ללבוש</h3>
+          <ul id="wxWear" class="wx__wear"></ul>
+          <p class="wx__src">תחזית: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></p>
+        </dialog>
+      )}
 
       <div class="layout">
         <div class="main">
@@ -118,6 +134,33 @@ const waText = `היי, קראתי את ${g.title} ויש לי שאלה`;
               )}
             </div>
           </section>
+
+          {g.featureBox && (
+            <section id={g.featureBox.id} class="section fbox" aria-labelledby="fbox-h">
+              {g.featureBox.badges.length > 0 && <p class="fbox__badges">{g.featureBox.badges.map(b => <span>{b}</span>)}</p>}
+              <h2 id="fbox-h">{g.featureBox.title}</h2>
+              <p>{g.featureBox.text}</p>
+              {g.featureBox.bullets.length > 0 && <ul class="fbox__list">{g.featureBox.bullets.map(b => <li><b>{b.title}:</b> {b.text}</li>)}</ul>}
+              {g.featureBox.actions.length > 0 && (
+                <div class="fbox__actions">
+                  {g.featureBox.actions.map((a, i) => (
+                    <a class={`btn ${i === 0 ? "btn--teal" : "btn--ghost-teal"}`} href={a.url} download={a.download ? a.url.split("/").pop() : undefined} data-track={a.event} data-track-props={a.event ? JSON.stringify(a.props) : undefined}>{a.label}</a>
+                  ))}
+                </div>
+              )}
+              {g.featureBox.note && <p class="fbox__note">{g.featureBox.note}</p>}
+              {g.featureBox.partner && (
+                <div class="fbox__partner">
+                  <div>
+                    <p class="fbox__kicker">{g.featureBox.partner.kicker}</p>
+                    <p class="fbox__ptitle">{g.featureBox.partner.title}</p>
+                    <p>{g.featureBox.partner.text}</p>
+                  </div>
+                  <a class="btn btn--ghost-teal" href={g.featureBox.partner.url} data-track={g.featureBox.partner.event} data-track-props={g.featureBox.partner.event ? JSON.stringify(g.featureBox.partner.props) : undefined}>{g.featureBox.partner.label}</a>
+                </div>
+              )}
+            </section>
+          )}
 
           {g.discountCards && (
             <section id="cards" class="section" aria-labelledby="cards-h">
@@ -223,15 +266,23 @@ const waText = `היי, קראתי את ${g.title} ויש לי שאלה`;
           {g.attractions.length > 0 && (
             <section id="todo" class="section" aria-labelledby="todo-h">
               <h2 id="todo-h">{g.headings.attractions.title}</h2>
-              <ul class="places">
-                {g.attractions.map(a => (
-                  <li class="place">
-                    <span class="place__icon" aria-hidden="true">{a.icon ?? "📍"}</span>
-                    <h3>{a.url ? <a href={a.url}>{a.name}</a> : a.name}</h3>
-                    {a.text && <p>{a.text}</p>}
-                  </li>
-                ))}
-              </ul>
+              {placeGroups.map(grp => {
+                const Name = grp.name ? "h4" : "h3";
+                return (
+                  <div class="placegroup">
+                    {grp.name && <h3 class="placegroup__h">{grp.name}</h3>}
+                    <ul class="places">
+                      {grp.items.map(a => (
+                        <li class="place">
+                          <span class="place__icon" aria-hidden="true">{a.icon ?? "📍"}</span>
+                          <Name class="place__name">{a.url ? <a href={a.url}>{a.name}</a> : a.name}</Name>
+                          {a.text && <p>{a.text}</p>}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })}
             </section>
           )}
 
@@ -248,7 +299,7 @@ const waText = `היי, קראתי את ${g.title} ויש לי שאלה`;
               {g.stays.map(s => (
                 <div class="stay">
                   <div class="stay__row">
-                    <div><h3>{s.name}</h3>{s.text && <p class="lede">📍 {s.text}</p>}</div>
+                    <div><h3>{s.name}</h3>{s.text && <p class="lede">📍 {s.text}</p>}{s.note && <p class="stay__note">{s.note}</p>}</div>
                     {s.url && <a class="btn btn--teal" href={s.url} target="_blank" rel={s.partner ? "sponsored noopener" : "noopener"}>בדיקת זמינות ←</a>}
                   </div>
                   {s.partner && <p class="disclose">ⓘ קישור שותפים: אם תזמינו דרכו נקבל עמלה קטנה. המחיר שלכם לא משתנה.</p>}
@@ -406,6 +457,56 @@ const waText = `היי, קראתי את ${g.title} ויש לי שאלה`;
   const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T | null;
   const reduce = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  // ---- weather: today's icon in the hero, forecast + what to wear in a panel (Open-Meteo, no key) ----
+  {
+    const panel = document.getElementById("wxPanel") as HTMLDialogElement | null;
+    const chip = document.getElementById("wxOpen");
+    if (panel && chip) {
+      const { lat, lng, tz, note, event } = panel.dataset;
+      const icon = (c: number) => c === 0 ? "☀️" : c <= 3 ? "⛅" : c <= 48 ? "🌫" : c <= 57 ? "🌦" : c <= 67 ? "🌧" : c <= 77 ? "❄️" : c <= 82 ? "🌧" : "⛈";
+      type Day = { date: string; max: number; min: number; rain: number; code: number };
+      const wear = (days: Day[]) => {
+        const out: { main: string; hint: string }[] = [];
+        const n = days.length, minMin = Math.min(...days.map(d => d.min)), maxMax = Math.max(...days.map(d => d.max)), maxRain = Math.max(...days.map(d => d.rain));
+        const avgSpread = days.reduce((a, d) => a + (d.max - d.min), 0) / n, rainy = days.filter(d => d.rain >= 45).length;
+        const snow = days.some(d => (d.code >= 71 && d.code <= 77) || d.code === 85 || d.code === 86), storm = days.some(d => d.code >= 95);
+        if (snow || minMin <= -2) out.push({ main: "מעיל חם, כובע, כפפות ונעליים אטומות למים - מתאים לקור חזק ואולי תנאים שלגיים.", hint: "כדאי במיוחד לטיולים קצרים בחוץ עם ילדים; בהרים ובגובה זה קורה מהר יותר מאשר בעיר." });
+        else if (minMin <= 5) out.push({ main: "שכבה חמה (ג׳קט או פליז), צעיף או צווארון ומכנסיים ארוכים - דגש על בוקר וערב.", hint: `בטווח הזה יש ימים שיורדים עד כ-${minMin}° לפחות פעם אחת.` });
+        else if (maxMax <= 14 && minMin <= 10) out.push({ main: "מעיל עירוני חם, סווטשירט ונעלי הליכה סגורות - החלון הקריר שולט ברוב הימים.", hint: "נוח למוזיאונים ולעיר; אם יוצאים לאגם או להר תוסיפו שכבה." });
+        else if (maxMax >= 28 && minMin >= 14) out.push({ main: "ביגוד קל ונושם, כובע לשמש וקרם הגנה - ימים חמימים יחסית.", hint: "עדיין כדאי ג׳קט דק למיזוג או לערב קריר." });
+        else if (maxMax >= 22 && minMin >= 8) out.push({ main: "חולצות קלות וג׳קט דק בתיק - טמפרטורות נעימות אבל משתנות.", hint: `התחזית ל-${n} ימים.` });
+        else out.push({ main: `שכבות שאפשר לפשוט בצהריים ולהתעטף בערב - טווח בערך בין ${minMin}° ל-${maxMax}°.`, hint: `התחזית ל-${n} ימים.` });
+        if ((avgSpread >= 9 || maxMax - minMin >= 15) && !out[0].main.includes("שכבות")) out[0].hint = `${out[0].hint} הפרש יום-לילה משמעותי בתחזית - עדיף כמה שכבות דקות מפריט אחד כבד.`.trim();
+        if (maxRain >= 70 || rainy >= 3) out.push({ main: "מעיל דוחה מים או גשם עם קפוצ׳ון, ומטריה קומפקטית בתיק.", hint: "כמה ימים עם סיכוי גבוה; האחוז הוא המקסימום היומי מהמודל - לא אומר גשם רציף כל היום." });
+        else if (maxRain >= 38 || rainy >= 1) out.push({ main: "מעיל גשם קל או מטריה - לטפטוף או לממטר קצר.", hint: "לא חייבים להסתובב עם מעיל כבד כל הזמן, אבל בתיק זה חוסך הפתעות עם ילדים." });
+        if (storm) out.push({ main: "תכננו גם פעילות מקורה חלופית לילדים.", hint: "לפי המודל ייתכנו ברקים או סופות - כדאי לעקוב אחר התראות מקומיות באותו יום." });
+        if (note) out.push({ main: note, hint: "" });
+        return out;
+      };
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weathercode&forecast_days=5&timezone=${encodeURIComponent(tz!)}`;
+      const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 8000);
+      fetch(url, { signal: ctrl.signal }).then(r => r.json()).then(j => {
+        const dl = j.daily; if (!dl?.time?.length) return;
+        const days: Day[] = dl.time.map((date: string, i: number) => ({ date, max: Math.round(dl.temperature_2m_max[i]), min: Math.round(dl.temperature_2m_min[i]), rain: Math.round(dl.precipitation_probability_max[i] ?? 0), code: Number(dl.weathercode[i]) }));
+        const today = days[0];
+        document.getElementById("wxIcon")!.textContent = icon(today.code);
+        document.getElementById("wxNow")!.textContent = `${today.max}°`;
+        const box = document.getElementById("wxDays")!; box.replaceChildren();
+        days.forEach((d, i) => {
+          const row = document.createElement("div"); row.className = "wx__row";
+          const dt = new Date(d.date + "T12:00:00");
+          const label = i === 0 ? "היום" : dt.toLocaleDateString("he-IL", { weekday: "short", day: "numeric", month: "short" });
+          for (const [cls, txt] of [["wx__d", label], ["wx__i", icon(d.code)], ["wx__t", `${d.max}° / ${d.min}°`], ["wx__r", `גשם ${d.rain}%`]]) { const s = document.createElement("span"); s.className = cls; s.textContent = txt; if (cls === "wx__t") s.dir = "ltr"; row.append(s); }
+          box.append(row);
+        });
+        const ul = document.getElementById("wxWear")!; ul.replaceChildren();
+        for (const b of wear(days)) { const li = document.createElement("li"); const m = document.createElement("b"); m.textContent = b.main; li.append(m); if (b.hint) { const h = document.createElement("span"); h.textContent = b.hint; li.append(h); } ul.append(li); }
+        chip.hidden = false;
+      }).catch(() => { /* no forecast: the chip stays hidden */ }).finally(() => clearTimeout(timer));
+      chip.addEventListener("click", () => { panel.showModal(); if (event) (window as any).plausible?.(event, { props: { source: "hero-icon" } }); });
+      panel.addEventListener("click", e => { if (e.target === panel) panel.close(); });
+    }
+  }
   // ---- per-hotel maps load when opened ----
   document.querySelectorAll<HTMLDetailsElement>(".staymap-toggle").forEach(d => d.addEventListener("toggle", () => {
     const f = d.querySelector<HTMLIFrameElement>("iframe[data-src]");
@@ -605,6 +706,35 @@ const waText = `היי, קראתי את ${g.title} ויש לי שאלה`;
   .route { background: #fff; border: 1px solid var(--sand-dark); border-radius: var(--r-md); padding: 16px 14px 12px; display: grid; gap: 8px; }
   .route__head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
   .gd .route__head h3 { font-size: 1.05rem; }
+  .wx-chip { gap: 6px; }
+  .wx-chip__more { font-size: 13px; opacity: .85; border-inline-start: 1px solid rgba(255,255,255,.4); padding-inline-start: 8px; }
+  .wx { border: 1px solid #e6e9ec; border-radius: 18px; padding: 18px 20px; width: min(440px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); overflow: auto; box-shadow: 0 24px 64px rgba(16,40,48,.22); margin: auto; color: var(--charcoal); }
+  .wx::backdrop { background: rgba(18,77,82,.45); }
+  .wx__head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .gd .wx h2 { font-size: 1.2rem; }
+  .wx__close { width: 36px; height: 36px; border-radius: 10px; border: 1px solid #e6e9ec; background: #fff; cursor: pointer; }
+  .wx__days { display: grid; margin-top: 12px; border-block: 1px solid #eef1f3; }
+  .wx__row { display: grid; grid-template-columns: 1fr auto auto auto; gap: 12px; align-items: center; padding: 8px 0; font-size: 14px; }
+  .wx__row + .wx__row { border-top: 1px solid #f2f4f5; }
+  .wx__row:first-child { font-weight: 600; }
+  .wx__i { font-size: 18px; } .wx__t { font-variant-numeric: tabular-nums; } .wx__r { color: var(--muted); font-size: 13px; }
+  .gd .wx__sub { font-size: 1rem; margin-top: 14px; }
+  .wx__wear { list-style: none; padding: 0; display: grid; gap: 10px; margin-top: 8px; }
+  .wx__wear li { display: grid; gap: 2px; font-size: 14.5px; }
+  .wx__wear span { color: var(--muted); font-size: 13px; }
+  .wx__src { margin-top: 12px; font-size: 12px; color: var(--muted); }
+  .fbox { background: color-mix(in srgb, var(--teal) 6%, #fff); border: 1px solid color-mix(in srgb, var(--teal) 22%, #fff); border-radius: 18px; padding: 20px clamp(16px, 3vw, 26px); }
+  .fbox__badges { display: flex; flex-wrap: wrap; gap: 8px; font-size: 12.5px; color: var(--muted); }
+  .fbox__badges span + span::before { content: "·"; margin-inline-end: 8px; }
+  .fbox__list { padding-inline-start: 18px; display: grid; gap: 4px; margin-block: 10px; }
+  .fbox__actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+  .fbox__note { font-size: 13px; color: var(--muted); margin-top: 8px; }
+  .fbox__partner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-top: 16px; padding-top: 14px; border-top: 1px dashed color-mix(in srgb, var(--teal) 30%, #fff); }
+  .fbox__kicker { font-size: 12px; color: var(--muted); }
+  .fbox__ptitle { font-weight: 700; }
+  .placegroup + .placegroup { margin-top: 22px; }
+  .gd .placegroup__h { font-size: 1.05rem; margin-bottom: 10px; }
+  .stay__note { margin-top: 4px; font-size: 15px; }
   .staymap-toggle { margin-top: 10px; }
   .staymap-toggle summary { cursor: pointer; width: fit-content; color: var(--teal); font-weight: 600; font-size: 14px; padding: 4px 0; }
   .staymap-toggle summary:hover { text-decoration: underline; }
@@ -672,7 +802,7 @@ const waText = `היי, קראתי את ${g.title} ויש לי שאלה`;
   .places { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
   .place { background: #fff; border: 1px solid var(--sand-dark); border-radius: var(--r-md); padding: 16px; display: grid; gap: 6px; align-content: start; }
   .place__icon { font-size: 26px; }
-  .gd .place h3 { font-size: 1.08rem; color: var(--charcoal); }
+  .gd .place__name { font-size: 1.08rem; color: var(--charcoal); font-weight: 700; }
   .place p { font-size: 15px; color: var(--muted); line-height: 1.6; }
 
   .staymap { border-radius: var(--r-md); overflow: hidden; border: 1px solid var(--sand-dark); background: var(--sand); }

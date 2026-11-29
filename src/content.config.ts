@@ -68,6 +68,10 @@ const place = z.object({
   url: z.url().or(z.string().startsWith("/")).optional(),
   /** True when url is an affiliate link: the page shows the partner disclosure next to it. */
   partner: z.boolean().default(false),
+  /** Attractions: heading this place is listed under (e.g. a region). */
+  group: text.optional(),
+  /** Stays: one line on why this place (shown under the address). */
+  note: text.optional(),
   /** Stays only: this hotel's own Stay22 map (area + nearby hotels). */
   map: z.url().startsWith("https://stay22.com/embed/").optional(),
 });
@@ -143,6 +147,29 @@ const guides = defineCollection({
       staysIntro: text.optional(),
       stays: z.array(place).default([]),
       discountCards: discountCards.optional(),
+      /** Live forecast (Open-Meteo, no key): today's icon in the hero, a few days + what to wear in a panel. */
+      weather: z.object({
+        lat: z.number(), lng: z.number(), tz: z.string(),
+        /** Place name as shown ("בווינה"). */
+        place: text,
+        /** Extra line under the clothing tips (e.g. mountains are colder than the forecast city). */
+        note: text.optional(),
+        /** Plausible event sent when the panel opens. */
+        event: text.optional(),
+      }).optional(),
+      /** One highlighted box (e.g. free road games), with download/link buttons and an optional partner offer. */
+      featureBox: z.object({
+        id: z.string().regex(/^[a-z][a-z0-9-]*$/),
+        toc: text,
+        heroLabel: text.optional(),
+        badges: z.array(text).default([]),
+        title: text,
+        text: text,
+        bullets: z.array(z.object({ title: text, text })).default([]),
+        actions: z.array(z.object({ label: text, url: z.string(), download: z.boolean().default(false), event: text.optional(), props: z.record(z.string(), z.string()).default({}) })).default([]),
+        note: text.optional(),
+        partner: z.object({ kicker: text, title: text, text, url: z.string().startsWith("/"), label: text, event: text.optional(), props: z.record(z.string(), z.string()).default({}) }).optional(),
+      }).optional(),
       /** "What to do with kids". */
       attractions: z.array(place).default([]),
       /** Tips; `group` puts them under a heading (e.g. "לוגיסטיקה", "כסף"). */
