@@ -539,50 +539,6 @@ weather:
   place: בווינה
   note: התחזית היא לווינה; בהרים ובזלצבורג תכננו לבוש מחמם נוסף בהשוואה לעיר.
   event: Austria-Weather-Drawer-Open
-featureBox:
-  id: austria-drive-bonus
-  toc: משחקי דרך לנסיעה
-  heroLabel: 🎲 משחקי דרך לאוסטריה · חינם
-  badges:
-    - 🎁 בונוס למשפחות
-    - בלי מסכים בנסיעה
-    - חינם · מוכן תוך דקה
-  title: משחקי דרך לאוסטריה - כיף שמלווה אתכם עד ליעד
-  text: רוצים שהנסיעה תרגיש קצרה יותר והילדים (וגם המבוגרים) יישארו מעורבים? שילוב קלאסי של בינגו להדפסה לחלון הרכב וטריוויה חכמה בעברית - עם עובדות קצרות אחרי כל שאלה.
-  bullets:
-    - title: בינגו PDF
-      text: לחלק כרטיסים - כל הנוסעים מחפשים מהחלון מה מופיע על הלוח.
-    - title: טריוויה באתר
-      text: מסלול לילדים או להורים, ניקוד, רמזים לנסיעה ועובדות קצרות אחרי כל תשובה.
-  actions:
-    - label: 📄 הורידו בינגו (PDF)
-      url: /MatayTasim-Austria-Bingo.pdf
-      download: true
-      event: Austria-Bingo-PDF-Download
-      props:
-        page: austria
-        source: austria-drive-bonus
-        file: MatayTasim-Austria-Bingo.pdf
-    - label: 🧠 טריוויה אינטראקטיבית - שחקו עכשיו
-      url: /austria_trivia_game.html
-      download: false
-      event: Austria-Trivia-Game-Click
-      props:
-        page: austria
-        source: austria-drive-bonus
-        target: austria_trivia_game
-  note: מומלץ להוריד את ה-PDF לפני יציאה לדרך · הקובץ נשמר בשם MatayTasim-Austria-Bingo.pdf
-  partner:
-    kicker: בשיתוף BARKRO
-    title: השכרת רכב BARKRO - קוד MATAY6 (6%)
-    text: בצ'ק-אאוט מזינים את הקוד ומקבלים 6% הנחה.
-    url: /car-rental-partners.html
-    label: לפרטי ההטבה ←
-    event: PartnerCarRental-Click
-    props:
-      partner: barkro
-      code: MATAY6
-      source: austria-map-promo
 bestMonths:
   - 8
 highlights:
@@ -591,6 +547,50 @@ highlights:
   - Wagrainis
   - טירת וורפן
   - ווינה
+featureBoxes:
+  - id: austria-drive-bonus
+    toc: משחקי דרך לנסיעה
+    heroLabel: 🎲 משחקי דרך לאוסטריה · חינם
+    badges:
+      - 🎁 בונוס למשפחות
+      - בלי מסכים בנסיעה
+      - חינם · מוכן תוך דקה
+    title: משחקי דרך לאוסטריה - כיף שמלווה אתכם עד ליעד
+    text: רוצים שהנסיעה תרגיש קצרה יותר והילדים (וגם המבוגרים) יישארו מעורבים? שילוב קלאסי של בינגו להדפסה לחלון הרכב וטריוויה חכמה בעברית - עם עובדות קצרות אחרי כל שאלה.
+    bullets:
+      - title: בינגו PDF
+        text: לחלק כרטיסים - כל הנוסעים מחפשים מהחלון מה מופיע על הלוח.
+      - title: טריוויה באתר
+        text: מסלול לילדים או להורים, ניקוד, רמזים לנסיעה ועובדות קצרות אחרי כל תשובה.
+    actions:
+      - label: 📄 הורידו בינגו (PDF)
+        url: /MatayTasim-Austria-Bingo.pdf
+        download: true
+        event: Austria-Bingo-PDF-Download
+        props:
+          page: austria
+          source: austria-drive-bonus
+          file: MatayTasim-Austria-Bingo.pdf
+      - label: 🧠 טריוויה אינטראקטיבית - שחקו עכשיו
+        url: /austria_trivia_game.html
+        download: false
+        event: Austria-Trivia-Game-Click
+        props:
+          page: austria
+          source: austria-drive-bonus
+          target: austria_trivia_game
+    note: מומלץ להוריד את ה-PDF לפני יציאה לדרך · הקובץ נשמר בשם MatayTasim-Austria-Bingo.pdf
+    partner:
+      kicker: בשיתוף BARKRO
+      title: השכרת רכב BARKRO - קוד MATAY6 (6%)
+      text: בצ'ק-אאוט מזינים את הקוד ומקבלים 6% הנחה.
+      url: /car-rental-partners.html
+      label: לפרטי ההטבה ←
+      event: PartnerCarRental-Click
+      props:
+        partner: barkro
+        code: MATAY6
+        source: austria-map-promo
 ---
 
 אוסטריה הייתה בשבילנו הפתעה ענקית. אנחנו ידענו שיהיה יפה - אבל לא ידענו כמה הילדים יתאהבו ביעד הזה. השילוב בין הרים מדהימים, אטרקציות ייחודיות ואנשים ידידותיים עבד בצורה מושלמת.

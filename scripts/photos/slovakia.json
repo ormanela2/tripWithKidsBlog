@@ -1,0 +1,18 @@
+{
+  "hub": {
+    "bestMonths": [5, 6, 7, 8, 9],
+    "highlights": ["טירת ספיש", "הרי הטטרה", "Tatralandia", "רפטינג"]
+  },
+  "days": {
+    "1": { "file": "commons/slovakia-day1.jpg", "alt": "פיתול הדנובה בוויסגראד", "credit": { "author": "Bjoertvedt", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Hungary_donau_Visegrad_bend_IMG_0185.JPG" } },
+    "2": { "file": "sk_parrot.jpg", "alt": "תוכי בפארק החיות האקזוטי" },
+    "3": { "file": "commons/slovakia-day3.jpg", "alt": "מערת החירות בדמנובה", "credit": { "author": "cezargas@poczta.fm", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Dem%C3%A4novsk%C3%A1_jasky%C5%88a_slobody_-_Slovakia.jpg" } },
+    "4": { "file": "sk_tatralandia.jpg", "alt": "הכניסה ל-Tatralandia" },
+    "5": { "file": "commons/slovakia-day5.jpg", "alt": "הכניסה למכרה Medvedia štôlňa", "credit": { "author": "Rafał Kozubek", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Medvedia_%C5%A1t%C3%B4l%C5%88a.jpg" } },
+    "7": { "file": "commons/slovakia-day7.jpg", "alt": "נקיקי יאנושיק", "credit": { "author": "Sylwia Botev", "license": "CC BY 3.0 pl", "url": "https://commons.wikimedia.org/wiki/File:J%C3%A1no%C5%A1%C3%ADkove_Diery_Slovakia_(9).jpg" } },
+    "8": { "file": "commons/slovakia-day8.jpg", "alt": "טירת ספיש", "credit": { "author": "Jakub Hałun", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:20180503_Zamek_Spiski_2980_DxO.jpg" } },
+    "9": { "file": "commons/slovakia-day9.jpg", "alt": "האגם בפארק העירוני של בודפשט", "credit": { "author": "mandoft", "license": "CC BY-SA 2.0", "url": "https://commons.wikimedia.org/wiki/File:V%C3%A1rosliget,_Budapest_(40855463641).jpg" } },
+    "10": { "file": "commons/slovakia-day10.jpg", "alt": "Aquaworld בבודפשט", "credit": { "author": "Christo", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Budapest,_Aquaworld.jpg" } },
+    "11": { "file": "commons/slovakia-day11.jpg", "alt": "נמל התעופה של בודפשט", "credit": { "author": "Sebleouf", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Budapest_Liszt_Ferenc_International_Airport_-_Entrance_Terminal_2B_(2018).jpg" } }
+  }
+}
