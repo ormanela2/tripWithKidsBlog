@@ -40,7 +40,14 @@ map:
     lng: 25.5
   zoom: 8
 days:
-  - title: טיסה לבוקרשט + הגעה לבראן
+  - photo:
+      image: ../../assets/photos/commons/romania-day1.jpg
+      alt: טירת ברן
+      credit:
+        author: Todor Bozhinov
+        license: CC BY-SA 4.0
+        url: https://commons.wikimedia.org/wiki/File:Bran_Castle_TB1.jpg
+    title: טיסה לבוקרשט + הגעה לבראן
     icon: ✈️
     date: 07.04 ראשון
     where: בוקרשט ← Green Resort Bran
@@ -60,7 +67,14 @@ days:
         time: ערב
         text: Green Resort Bran מציע ווילות עם שני חדרי שינה - מושלם למשפחה. ישנו כאן כל השהות.
     stay: Green Resort Bran - Two-Bedroom Villa
-  - title: Dino Park + Rasnov
+  - photo:
+      image: ../../assets/photos/commons/romania-day2.jpg
+      alt: מצודת רשנוב
+      credit:
+        author: Pudelek
+        license: CC BY-SA 4.0
+        url: https://commons.wikimedia.org/wiki/File:R%C3%A2%C5%9Fnov_Citadel_(Rosenauer_Burg)_01.jpg
+    title: Dino Park + Rasnov
     icon: 🦕
     date: 08.04 שני
     where: Dino Park → Rasnov
@@ -78,7 +92,14 @@ days:
         time: אחה״צ
         text: טירה מרשימה על גבעה עם נוף מהמם על העמק. ניתן לטייל בתוכה, היסטוריה מרתקת.
     stay: Green Resort Bran - Two-Bedroom Villa
-  - title: ברשוב - העיר העתיקה
+  - photo:
+      image: ../../assets/photos/commons/romania-day3.jpg
+      alt: כיכר העירייה בברשוב
+      credit:
+        author: Pudelek (Marcin Szala)
+        license: CC BY-SA 3.0
+        url: https://commons.wikimedia.org/wiki/File:Bra%C8%99ov_(Kronstadt,_Brass%C3%B3)_-_Pia%C8%9Ba_Sfatului.jpg
+    title: ברשוב - העיר העתיקה
     icon: 🏙️
     date: 09.04 שלישי
     where: Brasov
@@ -102,7 +123,14 @@ days:
         time: אחה״צ
         text: פארק קטן וכיפי לילדים בברשוב.
     stay: Green Resort Bran - Two-Bedroom Villa
-  - title: Pestera Valeacelati + Rasnov
+  - photo:
+      image: ../../assets/photos/commons/romania-day4.jpg
+      alt: מערת ואלה צ'טאצי
+      credit:
+        author: kallerna
+        license: CC BY-SA 4.0
+        url: https://commons.wikimedia.org/wiki/File:Valea_Cet%C4%83%C8%9Bii_cave_2.jpg
+    title: Pestera Valeacelati + Rasnov
     icon: 🧛
     date: 10.04 רביעי
     where: Pestera Valeacelati
@@ -121,7 +149,14 @@ days:
         time: אחה״צ
         text: אם נשארה אנרגיה - חזרה לרשנוב לשוק המקומי וצעידה בעיר.
     stay: Green Resort Bran - Two-Bedroom Villa
-  - title: Sinaia - עיר הפסגות
+  - photo:
+      image: ../../assets/photos/commons/romania-day5.jpg
+      alt: טירת פלש בסינאיה
+      credit:
+        author: Myrabella
+        license: CC BY-SA 3.0
+        url: https://commons.wikimedia.org/wiki/File:01_Chateau_Peles.jpg
+    title: Sinaia - עיר הפסגות
     icon: ⛰️
     date: 11.04 חמישי
     where: Sinaia (~1hr מבראן)
@@ -142,7 +177,14 @@ days:
         time: אחה״צ
         text: פארק נחמד בסינאיה לנוח ולשחק אחרי הביקור בטירה.
     stay: Green Resort Bran - Two-Bedroom Villa
-  - title: Coresi Shopping + Aventura Park + בוקרשט
+  - photo:
+      image: ../../assets/photos/commons/romania-day6.jpg
+      alt: רחוב ליפסקני בבוקרשט
+      credit:
+        author: Ștefan Jurcă
+        license: CC BY 2.0
+        url: https://commons.wikimedia.org/wiki/File:Bucharest_-_Sunset_on_Lipscani_Street_(28592940111).jpg
+    title: Coresi Shopping + Aventura Park + בוקרשט
     icon: 🏰
     date: 12.04 שישי
     where: Brasov → Bucuresti
@@ -165,7 +207,14 @@ days:
         time: ערב
         text: פארק שעשועים לילדים בבוקרשט - מתקנים, רכבת קטנה ואווירה כיפית.
     stay: מלון בבוקרשט (לינת גישור לטיסה)
-  - title: טיסה חזרה לישראל 🇮🇱
+  - photo:
+      image: ../../assets/photos/commons/romania-day7.jpg
+      alt: נמל התעופה הנרי קואנדה בבוקרשט
+      credit:
+        author: timofticatalin
+        license: CC BY 2.0
+        url: https://commons.wikimedia.org/wiki/File:Passengers-terminal-henri-coanda-bucharest-airport-september-2014.jpg
+    title: טיסה חזרה לישראל 🇮🇱
     icon: 🇮🇱
     date: 13.04 שבת
     where: בוקרשט ✈ ישראל
@@ -294,6 +343,13 @@ sidebar:
   text: אבנה לכם מסלול מלא לרומניה - יום יום, עם הילדים שלכם, התקציב שלכם והתאריכים שלכם.
 partners:
   staysMap: https://stay22.com/embed/69c1222ae3b92594135b8c9f
+bestMonths:
+  - 4
+highlights:
+  - טירת ברן
+  - Dino Park
+  - Peleș
+  - Aventura Park
 ---
 
 רומניה היא אחת ההפתעות הגדולות באירופה לטיול משפחתי. טירות אמיתיות מהאגדות, יערות ענקיים, הרים ירוקים ופארקי שעשועים שלא עמוסים תיירים. המחירים נוחים משמעותית מיתר אירופה המערבית.
