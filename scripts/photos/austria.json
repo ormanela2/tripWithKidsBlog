@@ -1,0 +1,16 @@
+{
+  "hub": {
+    "bestMonths": [8],
+    "highlights": ["דאכשטיין", "מכרה מלח", "Wagrainis", "טירת וורפן", "ווינה"]
+  },
+  "days": {
+    "1": { "file": "commons/austria-day1.jpg", "alt": "אלטנמרקט בזלצבורגר לנד", "credit": { "author": "Michielverbeek", "license": "CC BY-SA 3.0", "url": "https://commons.wikimedia.org/wiki/File:Altenmarkt_im_Pongau,_kerk_foto17_2011-07-27_15.23.JPG" } },
+    "3": { "file": "commons/austria-day3.jpg", "alt": "ה-Skywalk בפסגת הדאכשטיין", "credit": { "author": "Vorwerk", "license": "Public domain", "url": "https://commons.wikimedia.org/wiki/File:Dachstein-skywalk4.jpg" } },
+    "4": { "file": "commons/austria-day4.jpg", "alt": "טירת הוהנוורפן", "credit": { "author": "Diego Delso", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Castillo_de_Hohenwerfen,_Werfen,_Austria,_2019-05-17,_DD_115.jpg" } },
+    "5": { "file": "commons/austria-day5.jpg", "alt": "מפל גולינגר", "credit": { "author": "Anja Dietzinger", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Gollinger_Wasserfall,_AT.jpg" } },
+    "7": { "file": "commons/austria-day7.jpg", "alt": "אגם גוזאו הקדמי והדאכשטיין", "credit": { "author": "Monamona8", "license": "CC BY-SA 3.0", "url": "https://commons.wikimedia.org/wiki/File:Gosausee_Dachstein_July_2012.jpg" } },
+    "8": { "file": "commons/austria-day8.jpg", "alt": "מפלי מירה", "credit": { "author": "Kstipek", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Myraf%C3%A4lle_bei_Muggendorf.jpg" } },
+    "9": { "file": "commons/austria-day9.jpg", "alt": "הגלגל הענק בפראטר", "credit": { "author": "Dietmar Rabich", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Wien,_Prater,_Riesenrad_--_2018_--_3161.jpg" } },
+    "10": { "file": "commons/austria-day10.jpg", "alt": "נמל התעופה של וינה", "credit": { "author": "Stanislav Doronenko", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Vienna_International_Airport_from_the_Air_Traffic_Control_Tower_09.jpg" } }
+  }
+}
