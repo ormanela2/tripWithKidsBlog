@@ -90,3 +90,9 @@ Every old URL works; Lighthouse performance and accessibility at least 90 on mob
 - Fonts self-hosted (scripts/fetch-fonts.mjs): no Google Fonts requests; also restores fonts several carried pages had lost (Cormorant Garamond, Heebo, Fraunces, Noto Serif Hebrew, Rubik 900).
 - Automated audit (scripts/qa-audit.mjs): fixed lazy photos on carried pages (Slovakia 1.9 MB -> 400 KB first load), duplicate id=main, unlabeled packing/questionnaire fields. Left for the owner (wording, same as live): 7 titles over 70 characters, 2 long descriptions, no description on about/terms/family_questionnaire.
 - Owner testing: local preview (npx astro preview --host, http://<computer-ip>:4321) + checklist page with saved results (https://claude.ai/artifact/3wLa4nuap5NoZ6xoHqWMwU).
+
+## W14 launch (29 Nov 2026) ✅
+- main: revert of the 27 Nov revert, then merge of astro-migration; deploy.yml now runs on every push to main.
+- Pages source = GitHub Actions. Live check: deploy succeeded, all 36 sitemap URLs return 200, http -> https redirect, 404 page, self-hosted fonts.
+- Rollback if ever needed: git revert -m 1 <merge commit> on main, and Pages source back to "Deploy from a branch".
+- Owner: resubmit https://mataytasim.co.il/sitemap.xml in Google Search Console.
