@@ -107,7 +107,10 @@ items.forEach((chunk, i) => {
   d.stops = all(card, "tl-activity").map(({ html: a }) => {
     const s = { title: text(inner(a, "tl-activity__name")?.html) };
     const t = text(inner(a, "tl-activity__time")?.html); if (t) s.time = t;
-    const x = text(inner(a, "tl-activity__desc")?.html); if (x) s.text = x;
+    const dh = inner(a, "tl-activity__desc")?.html ?? "";
+    const link = dh.match(/<a[^>]*href="(https:[^"]+)"[^>]*>([sS]*?)</a>/);
+    const x = text(link ? dh.replace(link[0], "") : dh); if (x) s.text = x;
+    if (link) { s.url = decode(link[1]); s.urlLabel = text(link[2]) || undefined; }
     return s;
   }).filter(s => s.title);
   for (const { html: tipHtml } of all(card, "tl-tip")) {
@@ -156,7 +159,7 @@ const tips = (section("tips") ? tipItems("tips") : tipItems("logistics")).map(t 
   return { ...(icon && { icon }), text: text(t.replace(/<span class="tip-item__icon">[\s\S]*?<\/span>/, "")) };
 }).filter(t => t.text);
 // Newer pages: grouped "tip-pro" cards (subject + text, optional official link).
-for (const grp of all(section("tips") ?? "", "tips-pro-group")) {
+for (const grp of all(section("tips") ?? section("logistics") ?? "", "tips-pro-group")) {
   const group = text(inner(grp.html, "tips-pro-group__title")?.html);
   for (const t of all(grp.html, "tip-pro__body")) {
     const subject = text(inner(t.html, "tip-pro__subject")?.html), body = inner(t.html, "tip-pro__text")?.html ?? "";

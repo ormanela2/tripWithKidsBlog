@@ -19,6 +19,9 @@ const stop = z.object({
   time: text.optional(),
   title: text,
   text: text.optional(),
+  /** Official site named in the stop, with the link text from the guide. */
+  url: z.url().optional(),
+  urlLabel: text.optional(),
 });
 
 const photo = (image: () => z.ZodType) => z.object({
@@ -98,6 +101,8 @@ const guides = defineCollection({
         subtitle: text.optional(),
         /** Show "static map · © OpenStreetMap" under the hero (when the image is an OSM map). */
         osmCredit: z.boolean().default(false),
+        /** Partner button beside the hero buttons (e.g. a car-rental deal). Sends its own Plausible event. */
+        partnerCta: z.object({ url: z.string().startsWith("/"), label: text, ariaLabel: text.optional(), event: text, props: z.record(z.string(), z.string()).default({}) }).optional(),
       }),
 
       /** The trip this guide is based on: badges in the hero. */
