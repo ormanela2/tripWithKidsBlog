@@ -10,6 +10,7 @@ import type { ImageMetadata } from "astro";
 import { getImage } from "astro:assets";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { site, mapTiles } from "../../config/site";
+import { eventsJson } from "../../data/events";
 const FORM_TOKEN = "__FORM_WEBSITE__";
 import { breadcrumb, article } from "../../lib/schema";
 import PartnerNote from "../PartnerNote.astro";
@@ -42,6 +43,8 @@ if (!body) throw new Error(`Carried-over page "${slug}": src/carried/${slug}/bod
 // Formspree form code from the settings (pages carry a token, never an address).
 body = body.split(FORM_TOKEN).join(site.forms.website);
 scripts = scripts.map(s => (s.code ? { code: s.code.split(FORM_TOKEN).join(site.forms.website) } : s));
+// Events calendar: the list comes from src/data/events.json (checked at build).
+scripts = scripts.map(s => (s.code?.includes("__EVENTS_JSON__") ? { code: s.code.split("__EVENTS_JSON__").join(eventsJson) } : s));
 
 // Swap every photo the page names for one compressed WebP.
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

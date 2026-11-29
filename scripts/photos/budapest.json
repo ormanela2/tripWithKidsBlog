@@ -1,0 +1,14 @@
+{
+  "hub": {
+    "bestMonths": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+    "highlights": ["טירת בודה", "Aquaworld", "Visegrad Bobsled", "שצ'ני", "הפרלמנט"]
+  },
+  "days": {
+    "1": { "file": "commons/budapest-day1.jpg", "alt": "פיתול הדנובה בוויסגראד", "credit": { "author": "Bjoertvedt", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Hungary_donau_Visegrad_bend_IMG_0185.JPG" } },
+    "2": { "file": "commons/budapest-day2.jpg", "alt": "מגדל הדייגים", "credit": { "author": "Jakub Hałun", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:20190502_Baszta_Rybacka_w_Budapeszcie_1029_1974_DxO.jpg" } },
+    "3": { "file": "commons/budapest-day3.jpg", "alt": "מרחצאות סצ'ניי", "credit": { "author": "Marc Ryckaert (MJJR)", "license": "CC BY 3.0", "url": "https://commons.wikimedia.org/wiki/File:Budapest_Sz%C3%A9chenyi_Baths_R01.jpg" } },
+    "4": { "file": "commons/budapest-day4.jpg", "alt": "הפרלמנט ההונגרי מעל הדנובה", "credit": { "author": "Godot13", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:HUN-2015-Budapest-Hungarian_Parliament_(Budapest)_2015-01.jpg" } },
+    "5": { "file": "commons/budapest-day5.jpg", "alt": "Aquaworld בבודפשט", "credit": { "author": "Christo", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Budapest,_Aquaworld,_2.jpg" } },
+    "6": { "file": "commons/budapest-day6.jpg", "alt": "נמל התעופה של בודפשט", "credit": { "author": "Sebleouf", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Budapest_Liszt_Ferenc_International_Airport_-_Terminal_2B_from_above_(2018).jpg" } }
+  }
+}

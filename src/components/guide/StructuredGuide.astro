@@ -185,16 +185,23 @@ const waText = `היי, קראתי את ${g.title} ויש לי שאלה`;
                 <p class="lede">{g.combos.lead}</p>
                 {g.combos.fineprint && <p class="fbox__note">{g.combos.fineprint}</p>}
                 {g.combos.tip && <p class="combo__tip">{g.combos.tip}</p>}
+                {g.combos.note && <p class="combo__tip">{g.combos.note}</p>}
+                {(g.combos.groups.length ? g.combos.groups : [{ title: "", lead: undefined }]).map(grp => (
+                <>
+                {grp.title && <h3 class="combo__group">{grp.title}</h3>}
+                {grp.lead && <p class="fbox__note">{grp.lead}</p>}
                 <ul class="combos">
-                  {g.combos.items.map(c => (
+                  {g.combos!.items.filter(c => !grp.title || c.group === grp.title).map(c => (
                     <li class="combo">
                       <h3>{c.route}</h3>
-                      <p class="combo__time">🚗 {c.time}</p>
+                      {c.time && <p class="combo__time">🚗 {c.time}</p>}
                       <p>{c.hint}</p>
                       {c.links.map(l => <a class="combo__link" href={l.url}><b>{l.title}</b>{l.sub && <small>{l.sub}</small>}<span aria-hidden="true">←</span></a>)}
                     </li>
                   ))}
                 </ul>
+                </>
+                ))}
                 {g.combos.cta && (
                   <div class="combo__cta">
                     <p class="fbox__ptitle">{g.combos.cta.title}</p>
@@ -233,11 +240,12 @@ const waText = `היי, קראתי את ${g.title} ויש לי שאלה`;
               {fb.actions.length > 0 && (
                 <div class="fbox__actions">
                   {fb.actions.map((a, i) => (
-                    <a class={`btn ${i === 0 ? "btn--teal" : "btn--ghost-teal"}`} href={a.url} download={a.download ? a.url.split("/").pop() : undefined} target={a.newTab ? "_blank" : undefined} rel={a.newTab ? "noopener" : undefined} data-track={a.abPopup ? undefined : a.event} data-track-props={a.event && !a.abPopup ? JSON.stringify(a.props) : undefined} data-ab={a.abPopup ? JSON.stringify({ event: a.event, props: a.props, ...a.abPopup }) : undefined}>{a.label}</a>
+                    <a class={`btn ${i === 0 ? "btn--teal" : "btn--ghost-teal"}`} href={a.url} download={a.download ? a.url.split("/").pop() : undefined} target={a.newTab ? "_blank" : undefined} rel={a.partner ? "sponsored noopener" : a.newTab ? "noopener" : undefined} data-track={a.abPopup ? undefined : a.event} data-track-props={a.event && !a.abPopup ? JSON.stringify(a.props) : undefined} data-ab={a.abPopup ? JSON.stringify({ event: a.event, props: a.props, ...a.abPopup }) : undefined}>{a.label}</a>
                   ))}
                 </div>
               )}
               {fb.note && <p class="fbox__note">{fb.note}</p>}
+              {fb.actions.some(a => a.partner) && <p class="disclose">ⓘ קישור שותפים: אם תרכשו דרכו נקבל עמלה קטנה. המחיר שלכם לא משתנה.</p>}
               {fb.partner && (
                 <div class="fbox__partner">
                   <div>
@@ -340,7 +348,7 @@ const waText = `היי, קראתי את ${g.title} ויש לי שאלה`;
                       </div>
                       <div class="day__body" id={`day-body-${i + 1}`} hidden={i !== 0}>
                         {d.stops.map(s => (
-                          <div class="stop"><span class="stop__t">{s.time}</span><div><b>{s.title}</b>{(s.text || s.url) && <p>{s.text}{s.url && <> <a href={s.url} target="_blank" rel="noopener">{s.urlLabel ?? "לאתר הרשמי"}</a></>}</p>}</div></div>
+                          <div class="stop"><span class="stop__t">{s.time}</span><div><b>{s.title}</b>{(s.text || s.url) && <p>{s.text}{s.url && <> <a href={s.url} target="_blank" rel={s.partner ? "sponsored noopener" : "noopener"}>{s.urlLabel ?? "לאתר הרשמי"}</a></>}</p>}{s.partner && <p class="disclose">ⓘ קישור שותפים: אם תזמינו דרכו נקבל עמלה קטנה. המחיר שלכם לא משתנה.</p>}</div></div>
                         ))}
                         {d.tips.map(t => <p class="note">טיפ: {t}</p>)}
                         {d.stay && <p class="note note--stay">לינה: {d.stay}</p>}
@@ -833,6 +841,7 @@ const waText = `היי, קראתי את ${g.title} ויש לי שאלה`;
   .clim__table .dtable { min-width: 0; margin-top: 8px; }
   .combo__cta { margin-top: 14px; border-top: 1px dashed var(--line, #e6e0d2); padding-top: 12px; }
   .promo { border: 1px solid color-mix(in srgb, var(--teal) 22%, #fff); border-radius: 14px; padding: 14px 16px; margin: 0 0 28px; background: color-mix(in srgb, var(--teal) 5%, #fff); }
+  .gd .combo__group { font-size: 1.05rem; margin-top: 16px; }
   .combo__tip { background: var(--cream, #fdf8f2); border-radius: 12px; padding: 12px 14px; font-size: 15px; }
   .combos { list-style: none; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(250px, 1fr); gap: 12px; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x mandatory; }
   .combo { scroll-snap-align: start; border: 1px solid var(--line, #e6e0d2); border-radius: 14px; padding: 14px; display: grid; gap: 6px; align-content: start; background: #fff; }

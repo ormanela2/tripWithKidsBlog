@@ -5,3 +5,6 @@ dist/
 .env.*
 !.env.example
 .DS_Store
+
+# Events pipeline working files (one run); only src/data/events.json reaches the site
+events-pipeline/
