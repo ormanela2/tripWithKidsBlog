@@ -1,0 +1,15 @@
+{
+  "hub": {
+    "bestMonths": [4],
+    "highlights": ["טירת ברן", "Dino Park", "Peleș", "Aventura Park"]
+  },
+  "days": {
+    "1": { "file": "commons/romania-day1.jpg", "alt": "טירת ברן", "credit": { "author": "Todor Bozhinov", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Bran_Castle_TB1.jpg" } },
+    "2": { "file": "commons/romania-day2.jpg", "alt": "מצודת רשנוב", "credit": { "author": "Pudelek", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:R%C3%A2%C5%9Fnov_Citadel_(Rosenauer_Burg)_01.jpg" } },
+    "3": { "file": "commons/romania-day3.jpg", "alt": "כיכר העירייה בברשוב", "credit": { "author": "Pudelek (Marcin Szala)", "license": "CC BY-SA 3.0", "url": "https://commons.wikimedia.org/wiki/File:Bra%C8%99ov_(Kronstadt,_Brass%C3%B3)_-_Pia%C8%9Ba_Sfatului.jpg" } },
+    "4": { "file": "commons/romania-day4.jpg", "alt": "מערת ואלה צ'טאצי", "credit": { "author": "kallerna", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Valea_Cet%C4%83%C8%9Bii_cave_2.jpg" } },
+    "5": { "file": "commons/romania-day5.jpg", "alt": "טירת פלש בסינאיה", "credit": { "author": "Myrabella", "license": "CC BY-SA 3.0", "url": "https://commons.wikimedia.org/wiki/File:01_Chateau_Peles.jpg" } },
+    "6": { "file": "commons/romania-day6.jpg", "alt": "רחוב ליפסקני בבוקרשט", "credit": { "author": "Ștefan Jurcă", "license": "CC BY 2.0", "url": "https://commons.wikimedia.org/wiki/File:Bucharest_-_Sunset_on_Lipscani_Street_(28592940111).jpg" } },
+    "7": { "file": "commons/romania-day7.jpg", "alt": "נמל התעופה הנרי קואנדה בבוקרשט", "credit": { "author": "timofticatalin", "license": "CC BY 2.0", "url": "https://commons.wikimedia.org/wiki/File:Passengers-terminal-henri-coanda-bucharest-airport-september-2014.jpg" } }
+  }
+}
