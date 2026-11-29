@@ -147,6 +147,22 @@ const guides = defineCollection({
       staysIntro: text.optional(),
       stays: z.array(place).default([]),
       discountCards: discountCards.optional(),
+      /** Monthly climate normals (collapsible): chart + table, drawn at build time. */
+      climate: z.object({
+        title: text, kicker: text.optional(), lead: text, note: text.optional(),
+        /** Where the numbers describe, for the table caption (e.g. "פראג / בוהמיה"). */
+        place: text,
+        temps: z.array(z.number()).length(12), rainDays: z.array(z.number()).length(12),
+      }).optional(),
+      /** Short drives to neighbouring places (collapsible cards). */
+      combos: z.object({
+        kicker: text.optional(), title: text, lead: text, fineprint: text.optional(), tip: text.optional(),
+        items: z.array(z.object({ route: text, time: text, hint: text, links: z.array(z.object({ title: text, sub: text.optional(), url: z.string() })).default([]) })).min(1),
+        /** Closing call to action (WhatsApp / email / questionnaire). */
+        cta: z.object({ title: text, text, actions: z.array(z.object({ label: text, url: z.string() })).min(1) }).optional(),
+      }).optional(),
+      /** A partner offer box shown after the short-trips section (e.g. car rental with a code). */
+      promo: z.object({ kicker: text, title: text, text, url: z.string().startsWith("/"), label: text, event: text.optional(), props: z.record(z.string(), z.string()).default({}) }).optional(),
       /** Live forecast (Open-Meteo, no key): today's icon in the hero, a few days + what to wear in a panel. */
       weather: z.object({
         lat: z.number(), lng: z.number(), tz: z.string(),

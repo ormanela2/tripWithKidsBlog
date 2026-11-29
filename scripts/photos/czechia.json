@@ -1,0 +1,19 @@
+{
+  "hub": {
+    "bestMonths": [8],
+    "highlights": ["אגם ליפנו", "צ'סקי קרומלוב", "בובסלד", "פראג"]
+  },
+  "days": {
+    "1": { "file": "commons/czechia-day1.jpg", "alt": "אגם ליפנו", "credit": { "author": "MOs810", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Lipno_Lake_from_obs._tower.jpg" } },
+    "2": { "file": "commons/czechia-day2.jpg", "alt": "מסלול הצמרות בליפנו", "credit": { "author": "Richenza", "license": "CC BY-SA 3.0", "url": "https://commons.wikimedia.org/wiki/File:Stezka_korunami_strom%C5%AF._Lipno_nad_Vltavou._(5.).jpg" } },
+    "3": { "file": "commons/czechia-day3.jpg", "alt": "צ'סקי קרומלוב", "credit": { "author": "Pudelek (Marcin Szala)", "license": "CC BY-SA 3.0", "url": "https://commons.wikimedia.org/wiki/File:%C4%8Cesk%C3%BD_Krumlov_(Krummau)_-_panorama.JPG" } },
+    "4": { "file": "commons/czechia-day4.jpg", "alt": "מסלול הבובסלד בליפנו", "credit": { "author": "PatrikPaprika", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Slupe%C4%8Dn%C3%A1,_bobov%C3%A1_dr%C3%A1ha.jpg" } },
+    "5": { "file": "commons/czechia-day5.jpg", "alt": "הכיכר המרכזית בלינץ", "credit": { "author": "Felix König", "license": "CC BY 3.0", "url": "https://commons.wikimedia.org/wiki/File:Hauptplatz_Linz_September_2013.jpg" } },
+    "6": { "file": "commons/czechia-day6.jpg", "alt": "פרימבורק על אגם ליפנו", "credit": { "author": "Nikolai at Czech Wikipedia", "license": "Public domain", "url": "https://commons.wikimedia.org/wiki/File:Frymburk_okres_Cesky_Krumlov.jpg" } },
+    "7": { "file": "commons/czechia-day7.jpg", "alt": "טירת הלובוקה", "credit": { "author": "Jiří Sedláček", "license": "CC BY-SA 3.0", "url": "https://commons.wikimedia.org/wiki/File:Wider_detail_of_Hlubok%C3%A1_Castle_in_Hlubok%C3%A1_nad_Vltavou,_%C4%8Cesk%C3%A9_Bud%C4%9Bjovice_District.JPG" } },
+    "8": { "file": "commons/czechia-day8.jpg", "alt": "כיכר העיר העתיקה בפראג", "credit": { "author": "Diliff", "license": "CC BY-SA 3.0", "url": "https://commons.wikimedia.org/wiki/File:Prague_Old_Town_Square,_Czech_Republic_-_Oct_2010.jpg" } },
+    "9": { "file": "commons/czechia-day9.jpg", "alt": "טירת פראג מגשר קארל", "credit": { "author": "Godot13", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Czech-2013-Prague-View_from_Charles_Bridge_of_Prague_Castle.jpg" } },
+    "10": { "file": "commons/czechia-day10.jpg", "alt": "סירה על הוולטאבה בפראג", "credit": { "author": "Øyvind Holmstad", "license": "CC BY-SA 3.0", "url": "https://commons.wikimedia.org/wiki/File:Prague_Praha_2014_Holmstad_Vltava_boat_b%C3%A5t_flott.jpg" } },
+    "11": { "file": "commons/czechia-day11.jpg", "alt": "נמל התעופה של פראג", "credit": { "author": "Mtaylor848", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Aircraft_seen_from_Terminal_1,_Prague_V%C3%A1clav_Havel_Airport_(2nd_October_2014).JPG" } }
+  }
+}
