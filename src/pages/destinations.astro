@@ -120,15 +120,29 @@ const schema = [
   </section>
 
   <dialog class="quick" id="quick" aria-labelledby="quickName">
-    <form method="dialog" class="quick__close-form"><button class="quick__close" aria-label="סגירה">✕</button></form>
-    <img class="quick__img" id="quickImg" alt="" width="640" height="360" />
+    <div class="quick__media">
+      <img class="quick__img" id="quickImg" alt="" width="640" height="240" />
+      <form method="dialog" class="quick__close-form"><button class="quick__close" aria-label="סגירה">✕</button></form>
+    </div>
     <div class="quick__body">
-      <p class="quick__region" id="quickRegion"></p>
-      <h2 id="quickName"></h2>
+      <header class="quick__head">
+        <p class="quick__region" id="quickRegion"></p>
+        <h2 id="quickName"></h2>
+      </header>
       <dl class="quick__stats" id="quickStats"></dl>
-      <p id="quickDesc"></p>
-      <ul class="card__tags" id="quickTags"></ul>
-      <div class="quick__actions" id="quickActions"></div>
+      <p class="quick__desc" id="quickDesc"></p>
+      <div class="quick__facts">
+        <p class="quick__label">בולטים ביעד</p>
+        <p class="quick__tags" id="quickTags"></p>
+      </div>
+      <a class="quick__primary" id="quickGuide" href="/destinations.html">
+        <span>למדריך המלא</span>
+        <span class="quick__arrow" aria-hidden="true">←</span>
+      </a>
+      <div class="quick__more">
+        <p class="quick__label">עוד על היעד</p>
+        <ul class="quick__links" id="quickLinks"></ul>
+      </div>
     </div>
   </dialog>
 
@@ -166,13 +180,23 @@ const schema = [
       const box = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd");
       dt.textContent = k; dd.textContent = v; box.append(dt, dd); stats.append(box);
     }
-    const tags = document.getElementById("quickTags")!; tags.replaceChildren(...d.tags.map(t => { const li = document.createElement("li"); li.textContent = t; return li; }));
-    const actions = document.getElementById("quickActions")!; actions.replaceChildren();
-    const link = (href: string, text: string, cls: string, ext = false) => { const a = document.createElement("a"); a.href = href; a.textContent = text; a.className = `btn ${cls}`; if (ext) { a.target = "_blank"; a.rel = "noopener"; } actions.append(a); };
-    link(d.url, "למדריך המלא ←", "btn--primary");
-    link(`/family-top-attractions.html#dest-${d.id}`, "5 המקומות הכי שווים", "btn--ghost");
-    link(`https://wa.me/972546758145?text=${encodeURIComponent(`היי, אני מתעניין בטיול ל${d.wa} עם ילדים`)}`, "שאלה בוואטסאפ", "btn--wa", true);
-    link("/calendar.html", "אירועים קרובים ביעד", "btn--ghost");
+    setText("quickTags", d.tags.join(" · "));
+    (document.getElementById("quickGuide") as HTMLAnchorElement).href = d.url;
+    // Secondary actions: each row is one whole link (icon, title, short hint, arrow).
+    const links = document.getElementById("quickLinks")!; links.replaceChildren();
+    const row = (href: string, icon: string, title: string, hint: string, ext = false) => {
+      const li = document.createElement("li"), a = document.createElement("a");
+      a.href = href; a.className = "qrow"; if (ext) { a.target = "_blank"; a.rel = "noopener"; }
+      const ic = document.createElement("span"); ic.className = "qrow__icon"; ic.setAttribute("aria-hidden", "true"); ic.textContent = icon;
+      const tx = document.createElement("span"); tx.className = "qrow__text";
+      const b = document.createElement("b"); b.textContent = title;
+      const sm = document.createElement("small"); sm.textContent = hint; tx.append(b, sm);
+      const ar = document.createElement("span"); ar.className = "qrow__arrow"; ar.setAttribute("aria-hidden", "true"); ar.textContent = ext ? "↗" : "←";
+      a.append(ic, tx, ar); li.append(a); links.append(li);
+    };
+    row(`/family-top-attractions.html#dest-${d.id}`, "⭐", "5 המקומות הכי שווים", "האטרקציות שהילדים הכי אהבו");
+    row("/calendar.html", "📅", "אירועים קרובים ביעד", "מה קורה בתאריכים שלכם");
+    row(`https://wa.me/972546758145?text=${encodeURIComponent(`היי, אני מתעניין בטיול ל${d.wa} עם ילדים`)}`, "💬", "שאלה בוואטסאפ", "תשובה אישית ממני", true);
     dialog.showModal();
     dialog.addEventListener("close", () => opener?.focus(), { once: true });
     plausible("Destinations-Quick-Look", { destination: d.id });
@@ -268,21 +292,44 @@ const schema = [
   .cta p { opacity: .9; max-width: 56ch; }
   .cta__actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
 
-  .quick { border: 0; padding: 0; border-radius: var(--radius-xl); width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); overflow: auto; box-shadow: var(--shadow-xl); margin: auto; }
+  .quick { border: 1px solid #e6e9ec; padding: 0; border-radius: 18px; width: min(520px, calc(100vw - 32px)); max-height: calc(100dvh - 48px); overflow: auto; box-shadow: 0 24px 64px rgba(16, 40, 48, .22); margin: auto; background: #fff; color: #1f2a30; }
   .quick::backdrop { background: rgba(18,77,82,.45); backdrop-filter: blur(3px); }
   .quick[open] { animation: pop .22s ease-out; }
   @keyframes pop { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
-  .quick__close-form { position: absolute; top: 12px; left: 12px; z-index: 2; }
-  .quick__close { width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,.92); font-size: 18px; color: var(--charcoal); box-shadow: var(--shadow-sm); }
-  .quick__img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
-  .quick__body { padding: 16px 20px 22px; display: grid; gap: 12px; }
-  .quick__region { color: var(--teal); font-weight: 600; font-size: 14px; }
-  .quick h2 { font-size: 1.8rem; margin-top: -6px; }
-  .quick__stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-  .quick__stats div { background: var(--cream); border-radius: var(--radius-sm); padding: 8px 10px; }
-  .quick__stats dt { font-size: 12px; color: #777; }
-  .quick__stats dd { font-weight: 600; }
-  .quick__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  /* Quick look: app-style panel. Clickable = teal + frame + arrow + hover. Information = plain grey text. */
+  .quick__media { position: relative; }
+  .quick__img { display: block; width: 100%; aspect-ratio: 8 / 3; object-fit: cover; }
+  .quick__close-form { position: absolute; top: 10px; left: 10px; }
+  .quick__close { width: 36px; height: 36px; border-radius: 10px; background: rgba(255,255,255,.95); font-size: 16px; color: #1f2a30; border: 1px solid #e6e9ec; cursor: pointer; }
+  .quick__close:hover { background: #fff; border-color: #c9d1d6; }
+  .quick__body { padding: 18px 20px 20px; display: grid; gap: 16px; }
+  .quick__head { display: grid; gap: 2px; }
+  .quick__region { color: #6b7780; font-size: 13px; }
+  .quick h2 { font-size: 1.6rem; line-height: 1.2; color: #1f2a30; }
+  .quick__stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-block: 1px solid #eef1f3; padding-block: 12px; gap: 8px; }
+  .quick__stats :global(div) { display: grid; gap: 2px; min-width: 0; }
+  .quick__stats :global(dt) { font-size: 12px; color: #6b7780; }
+  .quick__stats :global(dd) { font-size: 14px; font-weight: 600; color: #1f2a30; overflow-wrap: anywhere; }
+  .quick__desc { color: #3d4a52; line-height: 1.65; font-size: 15px; }
+  .quick__facts { display: grid; gap: 4px; }
+  .quick__label { font-size: 12px; font-weight: 600; color: #6b7780; letter-spacing: .02em; }
+  .quick__tags { font-size: 14px; color: #3d4a52; }
+  .quick__primary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; padding: 0 18px; border-radius: 12px; background: var(--teal); color: #fff; font-weight: 600; text-decoration: none; transition: background .15s; }
+  .quick__primary:hover { background: #124d52; }
+  .quick__arrow { font-size: 18px; transition: transform .15s; }
+  .quick__primary:hover .quick__arrow { transform: translateX(-3px); }
+  .quick__more { display: grid; gap: 8px; }
+  .quick__links { list-style: none; display: grid; gap: 8px; }
+  .quick :global(.qrow) { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid #dfe5e8; border-radius: 12px; text-decoration: none; color: #1f2a30; background: #fff; transition: background .15s, border-color .15s; }
+  .quick :global(.qrow:hover) { background: color-mix(in srgb, var(--teal) 6%, #fff); border-color: color-mix(in srgb, var(--teal) 45%, #fff); }
+  .quick :global(.qrow:focus-visible), .quick__primary:focus-visible, .quick__close:focus-visible { outline: 3px solid color-mix(in srgb, var(--teal) 55%, #fff); outline-offset: 2px; }
+  .quick :global(.qrow__icon) { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 10px; background: #f3f6f7; font-size: 17px; }
+  .quick :global(.qrow__text) { display: grid; flex: 1; min-width: 0; }
+  .quick :global(.qrow__text b) { font-size: 14.5px; font-weight: 600; color: var(--teal); }
+  .quick :global(.qrow__text small) { font-size: 12.5px; color: #6b7780; }
+  .quick :global(.qrow__arrow) { color: var(--teal); font-size: 17px; transition: transform .15s; }
+  .quick :global(.qrow:hover .qrow__arrow) { transform: translateX(-3px); }
+  @media (max-width: 480px) { .quick__stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .quick__body { padding: 16px; } }
 
   @media (max-width: 900px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 480px) {
@@ -295,6 +342,7 @@ const schema = [
   }
   @media (prefers-reduced-motion: reduce) {
     .tile, .quick[open] { animation: none; }
+    .quick__arrow, .quick :global(.qrow__arrow) { transition: none; transform: none !important; }
     .tile:hover, .tile.is-active, .pin:hover, .pin.is-active { transform: none; }
     .tile:hover .tile__link :global(img) { transform: none; }
   }
