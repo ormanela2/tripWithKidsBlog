@@ -68,6 +68,15 @@ const place = z.object({
   url: z.url().or(z.string().startsWith("/")).optional(),
   /** True when url is an affiliate link: the page shows the partner disclosure next to it. */
   partner: z.boolean().default(false),
+  /** Stays only: this hotel's own Stay22 map (area + nearby hotels). */
+  map: z.url().startsWith("https://stay22.com/embed/").optional(),
+});
+
+/** Regional discount / tourist cards: a table plus short tips. */
+const discountCards = z.object({
+  title: text,
+  cards: z.array(z.object({ name: text, area: text, how: text, perk: text, url: z.url(), urlLabel: text })).min(1),
+  tips: z.array(z.object({ icon: text.optional(), title: text, text })).default([]),
 });
 
 const phrase = z.object({ he: text, say: text, local: text });
@@ -133,6 +142,7 @@ const guides = defineCollection({
       days: z.array(day(image)).default([]),
       staysIntro: text.optional(),
       stays: z.array(place).default([]),
+      discountCards: discountCards.optional(),
       /** "What to do with kids". */
       attractions: z.array(place).default([]),
       /** Tips; `group` puts them under a heading (e.g. "לוגיסטיקה", "כסף"). */

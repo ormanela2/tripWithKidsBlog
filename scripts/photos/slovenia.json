@@ -1,0 +1,15 @@
+{
+  "hub": {
+    "bestMonths": [8],
+    "highlights": ["אגם Bled", "מערת פוסטוינה", "ערוץ וינטגר", "הר ווגל"]
+  },
+  "days": {
+    "1": { "file": "commons/slovenia-day1.jpg", "alt": "הגשר המשולש בלובליאנה", "credit": { "author": "Thomas Ledl", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Triple_Bridge,_Ljubljana.jpg" } },
+    "2": { "file": "commons/slovenia-day2.jpg", "alt": "צבעונים בגני וולצ'י פוטוק", "credit": { "author": "Aleš Krivec", "license": "CC0", "url": "https://commons.wikimedia.org/wiki/File:Vol%C4%8Dji_Potok_Arboretum_2015.jpeg" } },
+    "3": { "file": "commons/slovenia-day3.jpg", "alt": "ערוץ וינטגר", "credit": { "author": "Veronika.szappanos", "license": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Vintgar_Gorge,_Slovenia_01.jpg" } },
+    "4": { "file": "commons/slovenia-day4.jpg", "alt": "האי באגם Bled", "credit": { "author": "Jakub Hałun", "license": "CC BY 4.0", "url": "https://commons.wikimedia.org/wiki/File:Bled_Island_in_Lake_Bled,_Slovenia,_20240504_0901_8297.jpg" } },
+    "5": { "file": "commons/slovenia-day5.jpg", "alt": "ערוץ מוסטניצה", "credit": { "author": "Robert Wilson", "license": "CC BY 2.0", "url": "https://commons.wikimedia.org/wiki/File:Mostnica_Gorge_(14687523984).jpg" } },
+    "6": { "file": "commons/slovenia-day6.jpg", "alt": "טירת פרדיאמה", "credit": { "author": "Jakub Hałun", "license": "CC BY 4.0", "url": "https://commons.wikimedia.org/wiki/File:Predjama_Castle,_Slovenia,_20240502_0831_7409.jpg" } },
+    "7": { "file": "commons/slovenia-day7.jpg", "alt": "נהר הליובליאניצה בלובליאנה", "credit": { "author": "Mihael Grmek", "license": "CC BY-SA 3.0", "url": "https://commons.wikimedia.org/wiki/File:Ljubljanica_01.jpg" } }
+  }
+}
