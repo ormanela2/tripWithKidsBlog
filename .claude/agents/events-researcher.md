@@ -18,7 +18,8 @@ You research events for the "לוח אירועים" calendar of mataytasim.co.il
 - `holiday`: public holidays (from holidays.json only).
 - `kids`: events made for children/families (kids festivals, family days, children's theatre seasons, zoo/museum family events with fixed dates).
 - `market`: Christmas markets, Easter markets, seasonal markets with fixed dates.
-Start with the cities already in the calendar for the country (the capital first), then other well-known family destinations of that country. Aim for quality over quantity: the events a family on a trip would actually plan around. About 6-12 drafts per country is a good size, plus the holidays.
+Start with the cities already in the calendar for the country (the capital first), then the places the site's guides cover in that country (src/content/guides/*.md: the trip's bases), then only truly famous events elsewhere. Aim for quality over quantity: the events a family on a trip would actually plan around. About 4-8 drafts per country is a good size, plus the holidays.
+Owner feedback (first run, Hungary, 30 Nov 2026): approved the capital's big market and the famous Mohács carnival; REJECTED Christmas markets in smaller regional towns (Eger, Győr, Szeged, Debrecen, Sopron). So: no seasonal markets in secondary towns unless the town is a guide destination or the market is internationally famous.
 
 ## Sources (in this order)
 1. The event's or organiser's own official page (kind `official`).
