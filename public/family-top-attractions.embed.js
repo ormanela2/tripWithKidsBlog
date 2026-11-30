@@ -1,5 +1,5 @@
 window.__FAMILY_TOP_ATTRACTIONS__ = {
-  "updated": "2026-07-06",
+  "updated": "2026-11-30",
   "methodology": "חמש אטרקציות מובילות לכל יעד - לפי מדריכי מתי טסים, דירוגי משפחות ב-TripAdvisor ו-Google.",
   "typeFilters": [
     {
@@ -1167,7 +1167,125 @@ window.__FAMILY_TOP_ATTRACTIONS__ = {
       ],
       "countryCode": "ro",
       "city": "בראשוב"
+    },
+    {
+      "id": "bulgaria",
+      "nameHe": "בולגריה",
+      "guideUrl": "bulgaria.html",
+      "flag": "🇧🇬",
+      "cover": "https://commons.wikimedia.org/wiki/Special:FilePath/Rila_Monastery_yard.jpg?width=960",
+      "attractions": [
+        {
+          "rank": 1,
+          "nameHe": "מנזר רילה",
+          "nameEn": "Rila Monastery",
+          "type": "מנזר + מוזיאון",
+          "typeKey": "culture",
+          "ages": "כל הגילאים",
+          "duration": "2-3 שעות",
+          "why": "המנזר הגדול בבולגריה, אתר מורשת עולמית של אונסק\"ו בלב הרי רילה.",
+          "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Rila_Monastery,_August_2013.jpg?width=800",
+          "imageCredit": "Wikimedia Commons",
+          "imageFile": "Rila_Monastery,_August_2013.jpg",
+          "location": "מנזר רילה, בדרך מסופיה לבנסקו",
+          "hours": "מוזיאונים: 08:30-16:30 (1.6-30.9: עד 19:30)",
+          "price": "כרטיס משולב למוזיאונים: 12 €",
+          "tip": "לבוש צנוע: אסור להיכנס במכנסיים קצרים או בחצאיות קצרות, ואסור לצלם בתוך הכנסייה והמוזיאון.",
+          "website": "https://rilskimanastir.org/en/",
+          "highlights": [
+            "חצר צבעונית מוקפת קשתות",
+            "ציורי קיר",
+            "הרי רילה מסביב"
+          ]
+        },
+        {
+          "rank": 2,
+          "nameHe": "הרכבל של בנסקו",
+          "nameEn": "Bansko Gondola (Banderishka Polyana)",
+          "type": "רכבל + הרים",
+          "typeKey": "nature",
+          "ages": "כל הגילאים",
+          "duration": "חצי יום",
+          "why": "עולים ברכבל להרי פירין - מגלשת הרים, פינת ילדים ומסלולי הליכה.",
+          "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Bansko_mountains_in_summer.jpg?width=800",
+          "imageCredit": "Wikimedia Commons",
+          "imageFile": "Bansko_mountains_in_summer.jpg",
+          "location": "בנסקו → בנדרישקה פוליאנה",
+          "hours": "קיץ 2026 (27.6-6.9): כל יום 08:00-16:30, עלייה אחרונה 16:00",
+          "price": "הלוך-חזור: מבוגר 27 €, ילד 7-11 19 €, עד גיל 7 0.60 €",
+          "tip": "הביאו מסמך שמראה את גיל הילדים - בלעדיו אין מחיר ילד.",
+          "website": "https://www.banskoski.com/en/page/letni-atrakcii",
+          "highlights": [
+            "רכבל לפסגה",
+            "מגלשת הרים",
+            "פינת ילדים"
+          ]
+        },
+        {
+          "rank": 3,
+          "nameHe": "עין הנשר",
+          "nameEn": "Eagle's Eye (Orlovo Oko)",
+          "type": "תצפית",
+          "typeKey": "nature",
+          "ages": "כל הגילאים",
+          "duration": "2-3 שעות",
+          "why": "תצפית מעל ערוץ בוינובו בהרי הרודופים, ליד הכפר יגודינה.",
+          "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Smolyan_Province_-_Borino_Municipality_-_Village_of_Yagodina_-_Buynovsko_Gorge_-_Sveti_Iliya_summit_(3).jpg?width=800",
+          "imageCredit": "Wikimedia Commons",
+          "imageFile": "Smolyan_Province_-_Borino_Municipality_-_Village_of_Yagodina_-_Buynovsko_Gorge_-_Sveti_Iliya_summit_(3).jpg",
+          "location": "יגודינה, הרי הרודופים",
+          "highlights": [
+            "נוף לערוץ בוינובו",
+            "הרי הרודופים",
+            "קרוב לדבין"
+          ]
+        },
+        {
+          "rank": 4,
+          "nameHe": "הגשרים המופלאים",
+          "nameEn": "The Wonderful Bridges",
+          "type": "קשתות סלע בטבע",
+          "typeKey": "nature",
+          "ages": "כל הגילאים",
+          "duration": "1-2 שעות",
+          "why": "קשתות סלע ענקיות שנוצרו בטבע בהרי הרודופים.",
+          "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Wonderful-bridges-large1.jpg?width=800",
+          "imageCredit": "Wikimedia Commons",
+          "imageFile": "Wonderful-bridges-large1.jpg",
+          "location": "הרי הרודופים, בין פמפורובו לפלובדיב",
+          "website": "https://www.tourism.government.bg/en/content/tourist-information-centre-chudnite-mostove-wonderful-bridges",
+          "highlights": [
+            "קשתות סלע",
+            "יער ונחל",
+            "עצירה בדרך לפלובדיב"
+          ]
+        },
+        {
+          "rank": 5,
+          "nameHe": "העיר העתיקה של פלובדיב והתיאטרון הרומי",
+          "nameEn": "Plovdiv Old Town & Ancient Theatre",
+          "type": "עיר עתיקה",
+          "typeKey": "culture",
+          "ages": "כל הגילאים",
+          "duration": "חצי יום",
+          "why": "סמטאות מרוצפות, בתים מהתקופה העות'מאנית ותיאטרון רומי שעדיין משמש להופעות.",
+          "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Plovdiv_Old_town_(29599337346).jpg?width=800",
+          "imageCredit": "Wikimedia Commons",
+          "imageFile": "Plovdiv_Old_town_(29599337346).jpg",
+          "location": "פלובדיב",
+          "hours": "התיאטרון הרומי: כל יום, אפריל-אוקטובר 09:30-18:00, נובמבר-מרץ 09:00-17:30 (הפסקה 12:30-13:00)",
+          "price": "תיאטרון: מבוגר 5.11 €, כרטיס משפחתי (הורים + ילדים 7-16) 10.23 €",
+          "tip": "עם ילדים בגילי 7-16 משתלם לקנות את הכרטיס המשפחתי המשולב במקום כרטיסים בודדים.",
+          "website": "https://oldplovdiv.bg/sights/3",
+          "highlights": [
+            "תיאטרון רומי",
+            "בתים עות'מאניים",
+            "רובע קפאנה ליד"
+          ]
+        }
+      ],
+      "countryCode": "bg",
+      "city": "בולגריה"
     }
   ]
-}
-;
+};
