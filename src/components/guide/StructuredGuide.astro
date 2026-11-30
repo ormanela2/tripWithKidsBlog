@@ -24,6 +24,17 @@ const path = `/${entry.id}.html`;
 const MONTHS = ["ינו׳", "פבר׳", "מרץ", "אפר׳", "מאי", "יוני", "יולי", "אוג׳", "ספט׳", "אוק׳", "נוב׳", "דצמ׳"];
 const hub = destinations.find(d => d.id === g.hub);
 const flightLabel = hub ? (hub.flightHours === 1.5 ? "כשעה וחצי" : `כ-${hub.flightHours} שעות`) : undefined;
+// FAQ: the guide's own questions, or (when it has none) six answers built only from facts already shown in the guide
+// and the destinations page: trip length, season, flight time, stays, highlights, currency. Nothing new is stated.
+const autoFaq = [
+  { q: `כמה ימים כדאי להקדיש ל${g.name} עם ילדים?`, a: `המסלול במדריך הזה נמשך ${g.trip.days} ימים, יום אחר יום${hub?.days && hub.days !== `${g.trip.days} ימים` ? `, ולטיול כזה אנחנו ממליצים על ${hub.days}` : ""}.` },
+  hub?.season && { q: `מתי הכי כדאי לטוס ל${g.name} עם ילדים?`, a: hub.season.includes("כל השנה") ? `אפשר לטייל ב${g.name} עם ילדים כל השנה.` : `העונה שאנחנו ממליצים עליה: ${hub.season.replace(/\s*מומלץ$/, "")}.` },
+  flightLabel && { q: `כמה זמן הטיסה מתל אביב ל${g.name}?`, a: `${g.trip.flight ?? "הטיסה"} מתל אביב נמשכת ${flightLabel} (זמן משוער לטיסה ישירה).` },
+  g.stays.length > 0 && { q: `איפה כדאי לישון ב${g.name} עם ילדים?`, a: `המלצות הלינה במדריך: ${g.stays.map(s => s.name).join(", ")}. פרטים ומפת מלונות נמצאים בפרק "איפה ישנו".` },
+  g.highlights.length > 0 && { q: `מה הכי שווה לעשות עם ילדים ב${g.name}?`, a: `הדגשים של הטיול: ${g.highlights.join(", ")}. את כל המקומות תמצאו במסלול יום אחר יום.` },
+  hub?.currency && { q: `באיזה מטבע משתמשים ב${g.name}?`, a: `המטבע הוא ${hub.currency.code} (${hub.currency.symbol}).` },
+].filter(Boolean) as { q: string; a: string }[];
+const faqs = g.faq.length ? g.faq : autoFaq;
 type GoodToKnow = { title_he: string; lead_he?: string; items: { id: string; title_he: string; summary_he: string; tips_url?: string }[] };
 const gtk = (goodToKnowData as Record<string, GoodToKnow>)[g.country];
 const localUrl = (u: string) => (/^https?:/.test(u) ? u : `/${u.replace(/^\//, "")}`);
@@ -65,7 +76,7 @@ const sections = [
   g.tips.length && { id: "tips", label: "טיפים חשובים" },
   g.gallery.length && { id: "gallery", label: "גלריית תמונות" },
   gtk && { id: "know", label: gtk.title_he },
-  g.faq.length && { id: "faq", label: "שאלות נפוצות" },
+  faqs.length && { id: "faq", label: "שאלות נפוצות" },
 ].filter(Boolean) as { id: string; label: string }[];
 
 // Full-screen copies: longest side 1200px (portrait photos too), never upscaled.
@@ -74,7 +85,7 @@ const share = await getImage({ src: g.hero.image, width: 1200, height: 630, fit:
 const schema = [
   breadcrumb([{ name: site.name, path: "/" }, { name: "יעדים", path: "/destinations.html" }, { name: g.name, path }]),
   article({ headline: g.title, path, description: g.description, image: share.src, datePublished: g.datePublished?.toISOString().slice(0, 10), dateModified: g.dateModified?.toISOString().slice(0, 10) }),
-  ...(g.faq.length ? [faqSchema(g.faq)] : []),
+  ...(faqs.length ? [faqSchema(faqs)] : []),
 ];
 const planText = g.sidebar?.text ?? `אבנה לכם מסלול מלא ל${g.name}: יום אחר יום, עם הילדים שלכם, התקציב שלכם והתאריכים שלכם.`;
 const waText = `היי, קראתי את ${g.title} ויש לי שאלה`;
@@ -486,10 +497,10 @@ const waText = `היי, קראתי את ${g.title} ויש לי שאלה`;
             </section>
           )}
 
-          {g.faq.length > 0 && (
+          {faqs.length > 0 && (
             <section id="faq" class="section" aria-labelledby="faq-h">
               <h2 id="faq-h">שאלות נפוצות</h2>
-              {g.faq.map(f => <details class="faq"><summary>{f.q}</summary><p>{f.a}</p></details>)}
+              {faqs.map(f => <details class="faq"><summary>{f.q}</summary><p>{f.a}</p></details>)}
             </section>
           )}
 

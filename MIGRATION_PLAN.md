@@ -28,7 +28,7 @@
 | W13 | **QA** | Link check; Lighthouse speed/accessibility budget; iPhone Safari + Android; RTL; compare every page old vs new | 1 d | Claude + **you** |
 | W14 | **Switch over** | Merge to `main`; GitHub Pages source = GitHub Actions; check domain + HTTPS; Search Console: resubmit sitemap; keep the old version ready to roll back | 0.5 d | **you** + Claude |
 | W15 | **After launch** | "Plan this trip" button to the trip planner; how-to for adding a new destination in minutes | 0.5 d | Claude |
-| W16 | **Guides on shared templates** | After launch: merge the styles the guides share into one file, then move each carried-over guide onto the shared guide template (extended for climate, theme parks, gallery, discount cards...), one guide at a time, checking each against the live look. Result: a design change happens once for all guides; a new destination = one content file | 1-2 d per layout generation | Claude |
+| W16 ✅ | **Guides on shared templates** | After launch: merge the styles the guides share into one file, then move each carried-over guide onto the shared guide template (extended for climate, theme parks, gallery, discount cards...), one guide at a time, checking each against the live look. Result: a design change happens once for all guides; a new destination = one content file | 1-2 d per layout generation | Claude |
 
 **Total:** about 15-17 working days of build work, in the order above. W1 (keys) and W13/W14 need you.
 
@@ -96,3 +96,9 @@ Every old URL works; Lighthouse performance and accessibility at least 90 on mob
 - Pages source = GitHub Actions. Live check: deploy succeeded, all 36 sitemap URLs return 200, http -> https redirect, 404 page, self-hosted fonts.
 - Rollback if ever needed: git revert -m 1 <merge commit> on main, and Pages source back to "Deploy from a branch".
 - Owner: resubmit https://mataytasim.co.il/sitemap.xml in Google Search Console.
+
+## W16 done (29-30 Nov 2026) ✅
+- All 9 guides on the shared guide template: Athens, Warsaw, Zakopane (poland-south), Romania, Slovenia, Austria, South Czechia, Slovakia, Budapest. Old carried copies removed.
+- Template parts added on the way: grouped places, hotel notes + own map, hero partner button, weather panel, feature boxes (road games, countdown PDF with A/B pop-up, GOPASS, Budapest Card, BudapestGO), discount-card table, climate chart, short-trip cards (grouped), partner promo, official/partner links on stops, quieter photo credits.
+- Day photos: owner's own where they fit, otherwise Wikimedia Commons with credits. Days without a usable photo show their icon.
+- Theme parks taken off the site for now (owner, 29 Nov); the page is kept as a draft.
