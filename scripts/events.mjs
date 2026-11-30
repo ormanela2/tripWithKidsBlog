@@ -107,7 +107,7 @@ if (cmd === "status") {
     if (!d) throw new Error(`approved key not in staging: ${a.key}`);
     if (data.events.some(e => e.key === d.key)) continue;
     const v = verif.find(x => x.key === d.key);
-    if (v?.verdict === "reject") throw new Error(`${d.key} was rejected by the verifier; fix it before approving`);
+    if (v?.verdict === "reject" && !a.override) throw new Error(`${d.key} was rejected by the verifier; approve it with "override": true only on the owner's explicit decision`);
     // Proofreading fixes the owner accepted come as edits; anything else stays as drafted.
     const e = {
       id: nextId++, key: d.key, country: d.country, flag: d.flag ?? COUNTRIES[d.country].flag, city: d.city, title: d.title, type: d.type,
