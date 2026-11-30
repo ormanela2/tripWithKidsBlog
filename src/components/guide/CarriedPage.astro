@@ -87,6 +87,11 @@ body = body.replace(/<img\b[^>]*>/g, tag => {
 }
 // The shared layout already has <main id="main">; a page's own <main> keeps its look but not a second id.
 body = body.replace(/(<main\b[^>]*?)\sid="main"/g, "$1");
+// Accessibility: clickable boxes from the old pages get keyboard access (Tab, Enter/Space) and role=button.
+body = body.replace(/<(div|span|li|td|section|article|p|h[1-6])\b([^>]*\sonclick="[^"]*"[^>]*)>/g, (tag, name, attrs) => {
+  if (/\brole=|class="[^"]*(overlay|backdrop)/.test(attrs)) return tag;
+  return `<${name}${attrs} role="button"${/tabindex=/.test(attrs) ? "" : ' tabindex="0"'}>`;
+});
 // Links in the page are relative ("budapest.html"); make them absolute so they work from any path.
 body = body.replace(/(href|src|action)="(?!https?:|\/|#|mailto:|tel:|javascript:|data:)([^"]+)"/g, '$1="/$2"');
 

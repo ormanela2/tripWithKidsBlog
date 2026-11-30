@@ -1,0 +1,83 @@
+---
+/**
+ * Accessibility statement (הצהרת נגישות), as required by the Equal Rights for Persons with Disabilities
+ * (Service Accessibility Adjustments) Regulations 2013, reg. 35. Keep it true: update it whenever the site changes
+ * (scripts/a11y-audit.mjs checks the pages), and update `updated` below.
+ */
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { site } from "../config/site";
+import { breadcrumb } from "../lib/schema";
+
+const updated = "30.11.2026";
+const phone = site.contact.whatsapp.replace(/^972/, "0").replace(/^(\d{3})(\d{3})(\d{4})$/, "$1-$2-$3");
+---
+<BaseLayout
+  title="הצהרת נגישות | מתי טסים"
+  description="הצהרת הנגישות של אתר מתי טסים: רמת ההנגשה לפי התקן הישראלי 5568, מה הונגש, מה עוד לא, ואיך פונים לרכז הנגישות."
+  schema={[breadcrumb([{ name: site.name, path: "/" }, { name: "הצהרת נגישות", path: "/accessibility.html" }])]}
+>
+  <article class="a11y container">
+    <h1>הצהרת נגישות</h1>
+    <p class="lede">אנחנו רוצים שכל משפחה תוכל לתכנן טיול בעזרת האתר, כולל אנשים עם מוגבלות. השקענו בהנגשת האתר ונמשיך לשפר אותו.</p>
+
+    <section>
+      <h2>רמת הנגישות</h2>
+      <p>האתר הונגש בהתאם לתקנות שוויון זכויות לאנשים עם מוגבלות (התאמות נגישות לשירות), התשע"ג-2013, ולתקן הישראלי ת"י 5568, המבוסס על הנחיות WCAG 2.0 ברמה AA.</p>
+    </section>
+
+    <section>
+      <h2>מה עשינו כדי להנגיש את האתר</h2>
+      <ul>
+        <li>אפשר לנווט בכל האתר בעזרת המקלדת, וכל רכיב שמקבל מיקוד מסומן בבירור.</li>
+        <li>בתחילת כל עמוד יש קישור "דילוג לתוכן" שמדלג על התפריט.</li>
+        <li>העמודים בנויים בכותרות מסודרות, השפה והכיוון (עברית, מימין לשמאל) מוגדרים, כך שקוראי מסך מקריאים אותם נכון.</li>
+        <li>לתמונות שמעבירות מידע יש טקסט חלופי, ותמונות קישוטיות מסומנות כך שקוראי מסך מדלגים עליהן.</li>
+        <li>לכל שדה בטפסים יש תווית, ולכפתורים ולקישורים יש שם ברור.</li>
+        <li>אפשר להגדיל את התצוגה בדפדפן בלי לאבד תוכן, והאתר מותאם לטלפון.</li>
+        <li>מי שהגדיר במכשיר "הפחתת תנועה" יקבל את האתר בלי אנימציות.</li>
+        <li>האתר נבדק בבדיקות נגישות אוטומטיות של כל העמודים. העדכון האחרון של הבדיקה: {updated}.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>מה עוד לא נגיש במלואו</h2>
+      <p>למרות המאמצים, ייתכן שחלקים מסוימים עדיין לא נגישים במלואם. ידוע לנו על אלה:</p>
+      <ul>
+        <li><b>מפות אינטראקטיביות</b> (מפת המסלול, מפות מלונות של שותפים ומפת מזג האוויר): חלק מהשימוש בהן דורש עכבר או מגע. כל המידע שבמפות מופיע גם בטקסט בעמוד, במסלול יום אחר יום.</li>
+        <li><b>תוכן של שותפים</b> שמוטמע באתר (למשל מפות הזמנת מלונות): נגישותו באחריות הספק שלו.</li>
+        <li><b>קובצי PDF להורדה</b> (לוחות ספירה לאחור ובינגו לנסיעה): הם לא מונגשים לקוראי מסך. נשמח לשלוח את התוכן בפורמט אחר לפי בקשה.</li>
+        <li><b>כמה כלים ותיקים באתר</b> (כמו רשימת האריזה ומשחקי הטריוויה) עדיין עוברים שיפורי נגישות.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>נתקלתם בבעיה? פנו אלינו</h2>
+      <p>אם משהו באתר לא נגיש לכם, או שאתם צריכים מידע בדרך אחרת, נשמח לעזור ולתקן. כדאי לציין את הבעיה ואת כתובת העמוד.</p>
+      <dl class="contact">
+        <div><dt>רכז הנגישות</dt><dd>אור</dd></div>
+        <div><dt>טלפון / וואטסאפ</dt><dd><a href={`tel:+${site.contact.whatsapp}`} dir="ltr">{phone}</a></dd></div>
+        <div><dt>מייל</dt><dd><a href={`mailto:${site.contact.email}`}>{site.contact.email}</a></dd></div>
+      </dl>
+    </section>
+
+    <section>
+      <h2>הסדרי נגישות פיזיים</h2>
+      <p>מתי טסים פועל באינטרנט, בטלפון ובוואטסאפ בלבד, ואין לו משרד לקבלת קהל.</p>
+    </section>
+
+    <p class="updated">הצהרה זו עודכנה לאחרונה: {updated}</p>
+  </article>
+</BaseLayout>
+
+<style>
+  .a11y { max-width: 760px; padding-block: 32px 56px; display: grid; gap: 26px; }
+  .a11y h1 { font-family: var(--font-heading); font-size: clamp(1.8rem, 4vw, 2.4rem); color: var(--teal); }
+  .a11y h2 { font-family: var(--font-heading); font-size: 1.3rem; margin-bottom: 8px; }
+  .a11y .lede { font-size: 1.1rem; }
+  .a11y ul { padding-inline-start: 20px; display: grid; gap: 6px; }
+  .a11y p, .a11y li { line-height: 1.7; }
+  .contact { display: grid; gap: 8px; background: var(--sand); border-radius: var(--radius-md); padding: 16px 18px; }
+  .contact div { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+  .contact dt { font-weight: 700; min-width: 140px; }
+  .updated { color: #555; font-size: 14px; }
+</style>
