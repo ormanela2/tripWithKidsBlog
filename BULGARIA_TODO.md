@@ -13,7 +13,8 @@ Owner (30 Nov 2026): build the trip now, and do not publish until all the missin
 ## Waiting for the owner
 - [ ] Own photos: main photo, one per day (say which day each is from), a few for a gallery
 - [ ] Hotel names (Sofia, Bansko, Pamporovo, Plovdiv) + partner/booking links, Stay22 map if any
-- [ ] Own intro story (replaces the bracketed placeholder) + kids' ages on the trip
+- [x] Own intro story (added 30 Nov)
+- [ ] Kids' ages on the trip (optional, for the story)
 - [ ] Tips from the trip (roads, food, prices, what worked with the kids)
 - [ ] Feedback form (Formspree) for the guide, or none
 - [ ] Confirm the season wording ("קיץ") and anything you want to add back (Prohodna, Hisarya, Shiroka Laka...)
