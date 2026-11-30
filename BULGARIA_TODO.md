@@ -1,6 +1,6 @@
-# Bulgaria guide: draft (branch `bulgaria`, NOT live)
+# Bulgaria guide: LIVE since 30 Nov 2026 (hotels and own photos to follow)
 
-Owner (30 Nov 2026): build the trip now, and do not publish until all the missing information is in.
+Owner (30 Nov 2026): publish now; hotel details and bookings will be added later.
 
 ## Done
 - 10-day route condensed from the 17-day August 2026 trip. Order checked with driving times (OpenStreetMap routing):
@@ -23,5 +23,6 @@ Owner (30 Nov 2026): build the trip now, and do not publish until all the missin
 - [ ] Replace Commons photos with the owner's; re-check credits
 - [ ] Hebrew proofreading of all new text; build + audits clean
 - [ ] Add Bulgaria (BG) as the 10th country of the events calendar + events agent run
-- [ ] "Good to know" cards for BG (official sources)
+- [x] "Good to know" cards for BG (official sources)
+- [x] Bulgaria on: destinations, services flags, quiz result, top attractions (top 5, facts from official pages)
 - [ ] Owner preview → "מאשר" → merge `bulgaria` into main
