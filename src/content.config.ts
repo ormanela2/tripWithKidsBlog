@@ -237,6 +237,8 @@ const guides = defineCollection({
 /** Options shared by every page carried over as it is (W6-W8). */
 const carriedFields = ({ image }: { image: () => z.ZodType }) => ({
   title: text,
+  /** Keep the page reachable but out of search results (e.g. a printable duplicate). */
+  noindex: z.boolean().default(false),
   seoTitle: text.optional(),
   /** Some live pages have no description; add one when the page is next edited. */
   description: text.max(200).optional(),

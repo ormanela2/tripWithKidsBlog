@@ -102,6 +102,7 @@ const waText = `היי, קראתי את ${g.title} ויש לי שאלה`;
           <section class="glance" aria-labelledby="glance-title">
             <h2 id="glance-title">הטיול בקצרה</h2>
             <dl>
+              {g.dateModified && <div><dt>עודכן</dt><dd><time datetime={g.dateModified.toISOString().slice(0, 10)}>{g.dateModified.toLocaleDateString("he-IL", { month: "long", year: "numeric" })}</time></dd></div>}
               <div><dt>משך</dt><dd>{g.trip.days} ימים</dd></div>
               {g.trip.dates && <div><dt>תאריכי הטיול</dt><dd>{g.trip.dates}</dd></div>}
               {g.trip.base && <div><dt>בסיס</dt><dd>{g.trip.base}</dd></div>}

@@ -24,8 +24,8 @@ export const sitemapPaths = async (): Promise<string[]> => {
   const guides = [
     ...(await getCollection("guides", g => !g.data.draft)),
     ...(await getCollection("htmlGuides", g => !g.data.draft)),
-    ...(await getCollection("htmlPages", g => !g.data.draft)),
-  ].map(g => `/${g.id}.html`);
+    ...(await getCollection("htmlPages", g => !g.data.draft && !g.data.noindex)),
+  ].map(g => `/${g.id}.html`).filter(p => !exclude.has(p));
   return [...new Set([...paths, ...guides, ...site.seo.sitemapExtra])].sort((a, b) => (a === "/" ? -1 : b === "/" ? 1 : a.localeCompare(b)));
 };
 

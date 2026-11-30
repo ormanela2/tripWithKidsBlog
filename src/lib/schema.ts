@@ -10,6 +10,7 @@ export const absoluteUrl = (path: string) => new URL(path, site.url).href;
 
 const ORG_ID = `${site.url}/#organization`;
 const SITE_ID = `${site.url}/#website`;
+const PERSON_ID = `${site.url}/#author`;
 
 export function organization(): Node {
   return {
@@ -18,7 +19,39 @@ export function organization(): Node {
     name: site.name,
     url: site.url,
     logo: { "@type": "ImageObject", url: absoluteUrl(site.seo.logo) },
+    email: site.contact.email,
+    description: "מדריכים, מסלולים ותכנון טיולים משפחתיים באירופה עם ילדים, מניסיון אישי.",
+    founder: { "@id": PERSON_ID },
     sameAs: [site.social.facebook].filter(Boolean),
+  };
+}
+
+/** The author, as introduced on the About page. */
+export function person(): Node {
+  return { "@type": "Person", "@id": PERSON_ID, name: "אור", url: absoluteUrl("/about.html"), jobTitle: "מתכנן טיולים משפחתיים", worksFor: { "@id": ORG_ID } };
+}
+
+/** Calendar events (not public holidays): name, dates and place exactly as shown on the page. */
+export function events(list: { title: string; start: string; end: string; city: string; countryCode: string; description: string; url: string | null }[], pagePath: string): Node {
+  return {
+    "@type": "ItemList",
+    name: "אירועים לטיול משפחתי באירופה",
+    itemListElement: list.map((e, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      item: {
+        "@type": "Event",
+        name: e.title,
+        startDate: e.start,
+        endDate: e.end,
+        eventStatus: "https://schema.org/EventScheduled",
+        eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+        location: { "@type": "Place", name: e.city, address: { "@type": "PostalAddress", addressLocality: e.city, addressCountry: e.countryCode } },
+        description: e.description,
+        url: e.url ?? absoluteUrl(pagePath),
+        inLanguage: site.locale,
+      },
+    })),
   };
 }
 
@@ -53,7 +86,7 @@ export function article(a: { headline: string; path: string; description?: strin
     ...(a.datePublished && { datePublished: a.datePublished }),
     ...(a.dateModified && { dateModified: a.dateModified }),
     inLanguage: site.locale,
-    author: { "@id": ORG_ID },
+    author: { "@id": PERSON_ID },
     publisher: { "@id": ORG_ID },
   };
 }

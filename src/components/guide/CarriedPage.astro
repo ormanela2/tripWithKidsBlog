@@ -12,7 +12,8 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import { site, mapTiles } from "../../config/site";
 import { eventsJson } from "../../data/events";
 const FORM_TOKEN = "__FORM_WEBSITE__";
-import { breadcrumb, article } from "../../lib/schema";
+import { breadcrumb, article, faq, events as eventList } from "../../lib/schema";
+import { events as calendarEvents, COUNTRY_CODE } from "../../data/events";
 import PartnerNote from "../PartnerNote.astro";
 
 type Props =
@@ -90,13 +91,28 @@ body = body.replace(/(<main\b[^>]*?)\sid="main"/g, "$1");
 body = body.replace(/(href|src|action)="(?!https?:|\/|#|mailto:|tel:|javascript:|data:)([^"]+)"/g, '$1="/$2"');
 
 const share = g.shareImage ? (await getImage({ src: g.shareImage, width: 1200, height: 630, fit: "cover", format: "jpg" })).src : undefined;
-const schema =
+const baseSchema =
   kind === "guide"
     ? [
         breadcrumb([{ name: site.name, path: "/" }, { name: "יעדים", path: "/destinations.html" }, { name: g.name ?? g.title, path }]),
         article({ headline: g.title, path, description: g.description, ...(share && { image: share }) }),
       ]
     : [breadcrumb([{ name: site.name, path: "/" }, { name: g.name ?? g.title, path }])];
+
+// Fold-out questions with their answers (<details><summary>…?</summary>answer</details>) become FAQ data: the same text as on the page.
+const plainText = (s: string) => s.replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
+const faqItems = [...body.matchAll(/<details\b[^>]*>\s*<summary\b[^>]*>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/g)]
+  .map(m => ({ q: plainText(m[1]), a: plainText(m[2]) }))
+  .filter(x => x.q.endsWith("?") && x.a.length > 20);
+// The events calendar: upcoming events (not public holidays) as Event data.
+const usesEvents = scripts.some(s => s.code?.includes("var EVENTS = (["));
+const today = new Date().toISOString().slice(0, 10);
+const upcoming = usesEvents ? calendarEvents.filter(e => e.type !== "holiday" && e.end >= today) : [];
+const schema = [
+  ...baseSchema,
+  ...(faqItems.length >= 2 ? [faq(faqItems)] : []),
+  ...(upcoming.length ? [eventList(upcoming.map(e => ({ title: e.title, start: e.start, end: e.end, city: e.city, countryCode: COUNTRY_CODE[e.country], description: e.description, url: e.url })), path)] : []),
+];
 const country = kind === "guide" ? entry.data.country : undefined;
 ---
 <BaseLayout
@@ -106,6 +122,7 @@ const country = kind === "guide" ? entry.data.country : undefined;
   imageAlt={g.title}
   type={kind === "guide" ? "article" : "website"}
   schema={schema}
+  noindex={g.noindex}
   readProgress={g.readProgress}
   floatNav={g.floatNav}
   stay22={g.stay22}
