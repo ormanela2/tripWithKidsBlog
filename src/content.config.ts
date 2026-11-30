@@ -116,6 +116,8 @@ const guides = defineCollection({
         subtitle: text.optional(),
         /** Show "static map · © OpenStreetMap" under the hero (when the image is an OSM map). */
         osmCredit: z.boolean().default(false),
+        /** Licensed hero photo: author, license and source link, shown in the corner. */
+        credit: z.object({ author: text, license: text, url: z.url() }).optional(),
         /** Partner button beside the hero buttons (e.g. a car-rental deal). Sends its own Plausible event. */
         partnerCta: z.object({ url: z.string().startsWith("/"), label: text, ariaLabel: text.optional(), event: text, props: z.record(z.string(), z.string()).default({}) }).optional(),
       }),
