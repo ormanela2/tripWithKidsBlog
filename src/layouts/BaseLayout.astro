@@ -74,6 +74,13 @@ const stay22Id = stay22 ? site.partners.stay22.partnerId : null;
         })();
       </script>
     )}
+      <script is:inline>
+      // Keyboard: Enter or Space on a non-native button (role=button) does what a click does.
+      document.addEventListener("keydown", function (e) {
+        var t = e.target;
+        if ((e.key === "Enter" || e.key === " ") && t && t.getAttribute && t.getAttribute("role") === "button" && !/^(BUTTON|A|INPUT|SELECT|TEXTAREA|SUMMARY)$/.test(t.tagName)) { e.preventDefault(); t.click(); }
+      });
+    </script>
   </body>
 </html>
 
