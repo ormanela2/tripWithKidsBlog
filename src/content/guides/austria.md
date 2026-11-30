@@ -18,6 +18,7 @@ hero:
       partner: barkro
       code: MATAY6
       source: austria-hero-text
+  alt: האלפים באוסטריה
 trip:
   days: 10
   dates: 7-10 ימים
@@ -591,6 +592,7 @@ featureBoxes:
         partner: barkro
         code: MATAY6
         source: austria-map-promo
+dateModified: 2026-11-30
 ---
 
 אוסטריה הייתה בשבילנו הפתעה ענקית. אנחנו ידענו שיהיה יפה - אבל לא ידענו כמה הילדים יתאהבו ביעד הזה. השילוב בין הרים מדהימים, אטרקציות ייחודיות ואנשים ידידותיים עבד בצורה מושלמת.
