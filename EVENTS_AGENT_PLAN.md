@@ -99,3 +99,10 @@
   - `.claude/agents/events-researcher.md`, `events-verifier.md`, `hebrew-proofreader.md`.
   - `.claude/commands/update-events.md`: the full run, which stops for owner review before anything merges.
 - **First coverage check:** only 5 live events fall in the window (Dec 2026 to Mar 2027), and there are 62 public holidays in the window across the 9 countries.
+
+## First full run (29-30 Nov 2026) ✅ live
+- **Hungary trial:** 14 drafts, 9 approved. Owner rejected small-town markets; the researcher now follows that rule.
+- **8 more countries:** 92 drafts, verified 72 ok / 18 fix / 2 reject, with 51 Hebrew suggestions. 87 approved with all fixes and corrections. The Warsaw lights were left out (unconfirmed). The London fireworks were kept by owner override.
+- **Corrected live events:** Vörösmarty, Vienna Rathausplatz, Prague Old Town Square, Kraków, and Romania National Day (location).
+- **Result:** 223 events in the calendar, 101 of them in Dec 2026 to Mar 2027 (was 5).
+- **Next run:** early January 2027, for the window to early May. Re-check the Patras carnival, Chinese New Year London, Budapest/Brașov markets and Easter markets, which had no official dates yet.
