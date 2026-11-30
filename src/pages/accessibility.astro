@@ -1,7 +1,8 @@
 ---
 /**
  * Accessibility statement (הצהרת נגישות), as required by the Equal Rights for Persons with Disabilities
- * (Service Accessibility Adjustments) Regulations 2013, reg. 35. Keep it true: update it whenever the site changes
+ * (Service Accessibility Adjustments) Regulations 2013, reg. 35a (level AA) and 35e (the statement: adjustments made,
+ * contact details for reporting a problem or asking for an accessible alternative, and the coordinator if one must be appointed). Keep it true: update it whenever the site changes
  * (scripts/a11y-audit.mjs checks the pages), and update `updated` below.
  */
 import BaseLayout from "../layouts/BaseLayout.astro";
@@ -30,7 +31,7 @@ const phone = site.contact.whatsapp.replace(/^972/, "0").replace(/^(\d{3})(\d{3}
       <ul>
         <li>אפשר לנווט בכל האתר בעזרת המקלדת, וכל רכיב שמקבל מיקוד מסומן בבירור.</li>
         <li>בתחילת כל עמוד יש קישור "דילוג לתוכן" שמדלג על התפריט.</li>
-        <li>העמודים בנויים בכותרות מסודרות, השפה והכיוון (עברית, מימין לשמאל) מוגדרים, כך שקוראי מסך מקריאים אותם נכון.</li>
+        <li>העמודים בנויים עם כותרות, והשפה והכיוון (עברית, מימין לשמאל) מוגדרים, כך שקוראי מסך מקריאים אותם נכון.</li>
         <li>לתמונות שמעבירות מידע יש טקסט חלופי, ותמונות קישוטיות מסומנות כך שקוראי מסך מדלגים עליהן.</li>
         <li>לכל שדה בטפסים יש תווית, ולכפתורים ולקישורים יש שם ברור.</li>
         <li>אפשר להגדיל את התצוגה בדפדפן בלי לאבד תוכן, והאתר מותאם לטלפון.</li>
@@ -52,9 +53,9 @@ const phone = site.contact.whatsapp.replace(/^972/, "0").replace(/^(\d{3})(\d{3}
 
     <section>
       <h2>נתקלתם בבעיה? פנו אלינו</h2>
-      <p>אם משהו באתר לא נגיש לכם, או שאתם צריכים מידע בדרך אחרת, נשמח לעזור ולתקן. כדאי לציין את הבעיה ואת כתובת העמוד.</p>
+      <p>אם משהו באתר לא נגיש לכם, או שאתם צריכים את המידע בדרך נגישה אחרת, פנו אלינו ונעזור. כדי שנוכל לטפל מהר, כדאי לציין מה הבעיה, באיזה עמוד, ובאיזה דפדפן או טכנולוגיה מסייעת השתמשתם.</p>
       <dl class="contact">
-        <div><dt>רכז הנגישות</dt><dd>אור</dd></div>
+        <div><dt>איש הקשר לנגישות</dt><dd>אור</dd></div>
         <div><dt>טלפון / וואטסאפ</dt><dd><a href={`tel:+${site.contact.whatsapp}`} dir="ltr">{phone}</a></dd></div>
         <div><dt>מייל</dt><dd><a href={`mailto:${site.contact.email}`}>{site.contact.email}</a></dd></div>
       </dl>
