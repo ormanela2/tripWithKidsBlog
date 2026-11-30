@@ -23,6 +23,7 @@ export const COUNTRIES = {
   poland: { iso: "PL", flag: "🇵🇱", name: "פולין" },
   romania: { iso: "RO", flag: "🇷🇴", name: "רומניה" },
   slovenia: { iso: "SI", flag: "🇸🇮", name: "סלובניה" },
+  bulgaria: { iso: "BG", flag: "🇧🇬", name: "בולגריה" },
 };
 const TYPES = ["festival", "holiday", "kids", "market"];
 const DIR = "events-pipeline";

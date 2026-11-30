@@ -6,8 +6,8 @@
 import { z } from "zod";
 import raw from "./events.json";
 
-export const EVENT_COUNTRIES = ["england", "hungary", "austria", "slovakia", "greece", "czechia", "poland", "romania", "slovenia"] as const;
-export const COUNTRY_CODE: Record<(typeof EVENT_COUNTRIES)[number], string> = { england: "GB", hungary: "HU", austria: "AT", slovakia: "SK", greece: "GR", czechia: "CZ", poland: "PL", romania: "RO", slovenia: "SI" };
+export const EVENT_COUNTRIES = ["england", "hungary", "austria", "slovakia", "greece", "czechia", "poland", "romania", "slovenia", "bulgaria"] as const;
+export const COUNTRY_CODE: Record<(typeof EVENT_COUNTRIES)[number], string> = { england: "GB", hungary: "HU", austria: "AT", slovakia: "SK", greece: "GR", czechia: "CZ", poland: "PL", romania: "RO", slovenia: "SI", bulgaria: "BG" };
 export const EVENT_TYPES = ["festival", "holiday", "kids", "market"] as const;
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const text = z.string().trim().min(1);
