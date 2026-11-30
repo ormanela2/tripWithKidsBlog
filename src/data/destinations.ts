@@ -12,6 +12,7 @@ import img_austria from "../assets/photos/austria.webp";
 import img_slovenia from "../assets/photos/slovenia.webp";
 import img_warsaw from "../assets/photos/warsaw1.jpg";
 import img_poland_south from "../assets/photos/poland-south.webp";
+import img_bulgaria from "../assets/photos/commons/bulgaria-hero.jpg"; // temporary (Commons) until the owner's own photo
 
 export type Season = "spring" | "summer" | "autumn" | "all";
 export type Style = "nature" | "city" | "water" | "castles";
@@ -47,6 +48,7 @@ export const destinations: Destination[] = [
   { id: "slovenia", name: "סלובניה", region: "מרכז אירופה", color: "#003DA5", url: "/slovenia.html", image: img_slovenia, imageAlt: "אגם בלד בסלובניה", days: "7 ימים", minDays: 7, season: "אוגוסט מומלץ", seasons: ["summer"], flightHours: 3.5, currency: { code: "EUR", symbol: "€" }, styles: ["nature"], desc: "אגם Bled כמו מתוך אגדה, מערת פוסטוינה הענקית, ערוץ וינטגר ירוק וגני פרחים - המדינה הקטנה שמפתיעה בגדול.", tags: ["אגם Bled", "מערת פוסטוינה", "ערוץ וינטגר", "הר ווגל", "גני וולצ'י פוטוק"], wa: "סלובניה" },
   { id: "warsaw", name: "סובב וורשה", region: "פולין", color: "#C0392B", url: "/warsaw.html", image: img_warsaw, imageAlt: "וורשה", days: "7-9 ימים", minDays: 7, season: "ספטמבר עד אוקטובר", seasons: ["autumn"], flightHours: 4, currency: { code: "PLN", symbol: "zł" }, styles: ["city", "water"], desc: "עיר שמחברת היסטוריה עמוקה עם כיף אמיתי לילדים - מרכז מדע קופרניקוס, Suntago, Majaland ואינסוף אטרקציות לכל גיל.", tags: ["קופרניקוס", "Suntago", "Majaland", "Łazienki Park"], wa: "וורשה" },
   { id: "poland-south", name: "זקופנה", region: "דרום פולין", color: "#7B1010", url: "/poland-south.html", image: img_poland_south, imageAlt: "הרי הטטרה ליד זקופנה", days: "7-8 ימים", minDays: 7, season: "קיץ מומלץ", seasons: ["summer"], flightHours: 4, currency: { code: "PLN", symbol: "zł" }, styles: ["nature", "water"], desc: "זקופנה שמוקפת בהרי הטטרה, עמק קושיליסקה לטיולים סביב הנהר, פארק מים תרמי, מכרה מלח שגולשים בו במגלשות עץ.", tags: ["זקופנה", "הרי הטטרה", "מכרה מלח", "Terma Bania", "Energylandia"], wa: "דרום פולין" },
+  { id: "bulgaria", name: "בולגריה", region: "הבלקן", color: "#00966E", url: "/bulgaria.html", image: img_bulgaria, imageAlt: "החצר של מנזר רילה", days: "10 ימים", minDays: 10, season: "קיץ", seasons: ["summer"], flightHours: 2, currency: { code: "EUR", symbol: "€" }, styles: ["nature", "castles"], desc: "מנזר רילה, הרי פירין והרודופים, תצפית עין הנשר, הגשרים המופלאים והעיר העתיקה של פלובדיב - טיול ברכב בקצב של משפחה.", tags: ["מנזר רילה", "בנסקו", "עין הנשר", "פלובדיב"], wa: "בולגריה" },
 ];
 
 export const seasonFilters: { id: Season | "any"; label: string }[] = [

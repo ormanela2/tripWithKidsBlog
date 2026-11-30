@@ -130,6 +130,7 @@ const waText = `היי, קראתי את ${g.title} ויש לי שאלה`;
             )}
           </section>
         </div>
+        {g.hero.credit && <p class="hero__credit">תמונה: <a href={g.hero.credit.url} target="_blank" rel="noopener">{g.hero.credit.author} · {g.hero.credit.license}</a></p>}
         {g.hero.osmCredit && <p class="hero__credit">מפה: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></p>}
       </header>
       {g.weather && (
