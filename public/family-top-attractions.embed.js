@@ -1206,7 +1206,7 @@ window.__FAMILY_TOP_ATTRACTIONS__ = {
           "typeKey": "nature",
           "ages": "כל הגילאים",
           "duration": "חצי יום",
-          "why": "עולים ברכבל להרי פירין - מגלשת הרים, פינת ילדים ומסלולי הליכה.",
+          "why": "עולים ברכבל להרי פירין - מגלשת מים בקיץ, פינת ילדים ומסלולי הליכה.",
           "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Bansko_mountains_in_summer.jpg?width=800",
           "imageCredit": "Wikimedia Commons",
           "imageFile": "Bansko_mountains_in_summer.jpg",
@@ -1217,7 +1217,7 @@ window.__FAMILY_TOP_ATTRACTIONS__ = {
           "website": "https://www.banskoski.com/en/page/letni-atrakcii",
           "highlights": [
             "רכבל לפסגה",
-            "מגלשת הרים",
+            "מגלשת מים בקיץ",
             "פינת ילדים"
           ]
         },
