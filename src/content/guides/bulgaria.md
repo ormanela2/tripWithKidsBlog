@@ -2,7 +2,7 @@
 # Live 30 Nov 2026 (owner: publish now, hotels later). Still to come from the owner: hotel names + booking links,
 # own photos (Commons ones are temporary), tips from the trip. Built from the 17-day Aug 2026 trip, condensed to 10 days.
 title: טיול לבולגריה עם ילדים
-seoTitle: "טיול לבולגריה עם ילדים 2026: מסלול ואטרקציות | מתי טסים"
+seoTitle: "טיול לבולגריה עם ילדים {year}: מסלול ואטרקציות | מתי טסים"
 description: "מסלול 10 ימים בבולגריה עם ילדים: סופיה, מנזר רילה, בנסקו, הרי הרודופים ועין הנשר, הגשרים המופלאים ופלובדיב. מטיול אמיתי, עם טיפים ומילון בולגרי."
 name: בולגריה
 country: BG

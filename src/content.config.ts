@@ -9,8 +9,11 @@
 import { defineCollection } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
+import { site } from "./config/site";
 
 const text = z.string().trim().min(1);
+/** Search title/description: "{year}" becomes the trip year families are searching for (site.seo.guideYear). */
+const seoText = text.transform(s => s.replaceAll("{year}", String(site.seo.guideYear)));
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 const coords = z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) });
 
@@ -97,8 +100,8 @@ const guides = defineCollection({
       /** H1 on the page. */
       title: text,
       /** <title> and share title; falls back to `title`. */
-      seoTitle: text.optional(),
-      description: text.max(200),
+      seoTitle: seoText.optional(),
+      description: seoText.pipe(z.string().max(200)),
       /** Short place name for the breadcrumb, e.g. "אתונה". */
       name: text,
       /** ISO country code; picks the flag and the "good to know" tips (src/data/good-to-know.json). */

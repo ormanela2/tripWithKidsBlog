@@ -50,11 +50,14 @@ export const site = {
 
   seo: {
     ogLocale: "he_IL",
+    /** Year in the guides' search titles ("טיול ל... עם ילדים 2027", written "{year}" in the guide files).
+     *  From autumn, families search for next year's trip: bump it every autumn. */
+    guideYear: 2027,
     /** 1200x630 share image used when a page has none of its own. */
     defaultImage: "/og-image.png",
     logo: "/logo.png",
     /** Pages left out of the sitemap (redirects, test pages). Paths as served, ".html" form. */
-    sitemapExclude: ["/404.html", "/family_questionnaire.html"],
+    sitemapExclude: ["/", "/404.html", "/family_questionnaire.html"],
     /** Public files that are not pages but should be in the sitemap (added as they move into public/). */
     sitemapExtra: ["/MatayTasim-Budapest-Countdown.pdf", "/MatayTasim-Slovakia-Countdown.pdf"] as string[],
   },

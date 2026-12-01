@@ -1,7 +1,7 @@
 /**
  * sitemap.xml, generated at build time from the pages that exist, so it never goes stale.
  * Leaves out dynamic routes, excluded pages (site.seo.sitemapExclude) and itself.
- * No lastmod/changefreq/priority: Google ignores the last two, and a guessed lastmod hurts more than none.
+ * lastmod only for guides with a recorded dateModified (a guessed lastmod hurts more than none); no changefreq/priority (Google ignores them).
  */
 import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
@@ -32,7 +32,13 @@ export const sitemapPaths = async (): Promise<string[]> => {
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 
 export const GET: APIRoute = async () => {
-  const urls = (await sitemapPaths()).map(p => `  <url><loc>${esc(new URL(p, site.url).href)}</loc></url>`).join("\n");
+  // lastmod only where the date is real: guides that record their own dateModified (also shown in their Article data).
+  const modified = new Map(
+    (await getCollection("guides", g => !g.data.draft && !!g.data.dateModified)).map(g => [`/${g.id}.html`, g.data.dateModified!.toISOString().slice(0, 10)]),
+  );
+  const urls = (await sitemapPaths())
+    .map(p => `  <url><loc>${esc(new URL(p, site.url).href)}</loc>${modified.has(p) ? `<lastmod>${modified.get(p)}</lastmod>` : ""}</url>`)
+    .join("\n");
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
   return new Response(xml, { headers: { "Content-Type": "application/xml; charset=utf-8" } });
 };
