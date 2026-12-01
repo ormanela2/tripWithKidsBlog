@@ -10,6 +10,9 @@ import { getImage } from "astro:assets";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Photo from "../Photo.astro";
 import FeedbackWidget from "../FeedbackWidget.astro";
+import FamilyTips from "./FamilyTips.astro";
+import { checkTips } from "../../data/family-tips";
+import { initial, hue, agesLine } from "./family-tips-helpers";
 import { site, whatsappLink, mapTiles } from "../../config/site";
 import { breadcrumb, article, faq as faqSchema } from "../../lib/schema";
 import { destinations } from "../../data/destinations";
@@ -63,6 +66,9 @@ const mapDays = g.days.flatMap((d, i) => (d.map ? [{ id: `day-${i + 1}`, day: i 
 const tiles = mapTiles("voyager");
 const mapData = JSON.stringify({ tiles, center: g.map?.center ?? { lat: mapDays[0]?.lat ?? 0, lng: mapDays[0]?.lng ?? 0 }, zoom: g.map?.zoom ?? 10, days: mapDays }).replace(/</g, "\\u003c");
 
+// Approved family tips (src/data/family-tips.ts): the section after the route, plus a tag and a quote on each day that has tips.
+const familyTips = checkTips(entry.id, g.days.length);
+const tipsOfDay = (n: number) => familyTips.filter(t => t.day === n).sort((a, b) => Number(!!b.featured) - Number(!!a.featured) || b.month.localeCompare(a.month));
 const sections = [
   { id: "why", label: `למה ${g.name} עם ילדים` },
   g.discountCards && { id: "cards", label: "כרטיסי הנחה" },
@@ -70,6 +76,7 @@ const sections = [
   g.combos && { id: "combos", label: "נסיעות קצרות ליעדים שכנים" },
   ...g.featureBoxes.map(b => ({ id: b.id, label: b.toc })),
   g.days.length && { id: "days", label: "המסלול יום אחר יום" },
+  g.days.length && { id: "families", label: "טיפים ממשפחות" },
   g.attractions.length && { id: "todo", label: "מה לעשות עם ילדים" },
   (g.stays.length || g.partners.staysMap || g.airport || partnerLinks.length) && { id: "stay", label: "איפה ישנו" },
   g.themeParks && { id: "parks", label: "פארקי שעשועים" },
@@ -359,11 +366,29 @@ const waText = `היי, קראתי את ${g.title} ויש לי שאלה`;
                         </button>
                         {d.photo && <Photo src={d.photo.image} alt={d.photo.alt} widths={[192, 288]} sizes="96px" class="day__thumb" />}
                       </div>
+                      {tipsOfDay(i + 1).length > 0 && (
+                        <div class="ft-dayfam">
+                          <button type="button" class="ft-daytag" data-ft-goto={i + 1}>
+                            <span class="ft-stack">{tipsOfDay(i + 1).slice(0, 3).map(t => <span class="ft-av" style={`--h:${hue(t.family)}`} aria-hidden="true">{initial(t.family)}</span>)}</span>
+                            <span>{tipsOfDay(i + 1).length === 1 ? "טיפ אחד ממשפחה" : `${tipsOfDay(i + 1).length} טיפים ממשפחות`}</span>
+                            <span class="ft-daytag__arr" aria-hidden="true">←</span>
+                          </button>
+                        </div>
+                      )}
                       <div class="day__body" id={`day-body-${i + 1}`} hidden={i !== 0}>
                         {d.stops.map(s => (
                           <div class="stop"><span class="stop__t">{s.time}</span><div><b>{s.title}</b>{(s.text || s.url) && <p>{s.text}{s.url && <> <a href={s.url} target="_blank" rel={s.partner ? "sponsored noopener" : "noopener"}>{s.urlLabel ?? "לאתר הרשמי"}</a></>}</p>}{s.partner && <p class="disclose">ⓘ קישור שותפים: אם תזמינו דרכו נקבל עמלה קטנה. המחיר שלכם לא משתנה.</p>}</div></div>
                         ))}
                         {d.tips.map(t => <p class="note">טיפ: {t}</p>)}
+                        {tipsOfDay(i + 1).slice(0, 1).map(t => (
+                          <button type="button" class="ft-dayquote" data-ft-goto={i + 1}>
+                            <span class="ft-dayquote__mark" aria-hidden="true">”</span>
+                            <span class="ft-dq">
+                              <span class="ft-dq__t">{t.tip}</span>
+                              <span class="ft-dq__who"><span class="ft-av ft-av--sm" style={`--h:${hue(t.family)}`} aria-hidden="true">{initial(t.family)}</span><b>{t.family}</b><span class="ft-kids" aria-label={agesLine(t.ages)}>{t.ages.map(a => <span class="ft-kid" aria-hidden="true">🧒 {a}</span>)}</span><span class="ft-dq__more">{tipsOfDay(i + 1).length > 1 ? "עוד טיפים על היום ←" : "לכל הטיפים ←"}</span></span>
+                            </span>
+                          </button>
+                        ))}
                         {d.stay && <p class="note note--stay">לינה: {d.stay}</p>}
                       </div>
                     </div>
@@ -372,6 +397,8 @@ const waText = `היי, קראתי את ${g.title} ויש לי שאלה`;
               </ol>
             </section>
           )}
+
+          {g.days.length > 0 && <FamilyTips guide={entry.id} name={g.name} tips={familyTips} days={g.days.map((d, i) => ({ n: i + 1, title: d.map?.short ?? d.where ?? d.title }))} />}
 
           {g.attractions.length > 0 && (
             <section id="todo" class="section" aria-labelledby="todo-h">

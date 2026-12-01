@@ -1,0 +1,193 @@
+---
+/**
+ * "משפחות שטסו ממליצות" (design approved by the owner, 1 Dec 2026; mockup v3).
+ * Approved tips from src/data/family-tips.ts, rendered as real text (search engines see them; works without JS),
+ * then enhanced: day / age / topic filters, sort, a phone carousel, "עזר לי" (a Plausible event, no public counter:
+ * the site has no server) and a 3-step "share a tip" wizard that sends to Formspree for the owner to approve.
+ * Day tags on the route cards are rendered by StructuredGuide with the helpers exported from here (ft-daytag / ft-dayquote).
+ */
+import { formAction, site } from "../../config/site";
+import { TIP_TOPICS, type FamilyTip } from "../../data/family-tips";
+import { initial, hue, agesLine } from "./family-tips-helpers";
+import "./family-tips.css";
+
+type Props = { guide: string; name: string; tips: FamilyTip[]; days: { n: number; title: string }[] };
+const { guide, name, tips, days } = Astro.props;
+
+const sorted = [...tips].sort((a, b) => Number(!!b.featured) - Number(!!a.featured) || b.month.localeCompare(a.month));
+const dayCounts = Object.entries(tips.reduce<Record<number, number>>((m, t) => (t.day ? ((m[t.day] = (m[t.day] ?? 0) + 1), m) : m), {})).sort((a, b) => +a[0] - +b[0]);
+const usedTopics = (Object.keys(TIP_TOPICS) as (keyof typeof TIP_TOPICS)[]).filter(k => tips.some(t => t.topics.includes(k)));
+const showTools = tips.length >= 4;
+const MONTHS = ["ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני", "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר"];
+const thisYear = new Date().getFullYear();
+const years = [thisYear, thisYear - 1, thisYear - 2];
+const placeOf = (d?: number) => (d ? days.find(x => x.n === d)?.title : undefined);
+const faces = sorted.slice(0, 4);
+---
+<section id="families" class="section ft-root" aria-labelledby="families-h" data-guide={guide} data-name={name}>
+  <header class="ft-head">
+    <div class="ft-title">
+      <span class="ft-eyebrow"><span class="ft-live" aria-hidden="true"></span>קהילת מתי טסים</span>
+      <h2 id="families-h">משפחות שטסו ממליצות</h2>
+      {tips.length > 0 ? (
+        <>
+          <p class="ft-sub">טיפים מהורים שכבר היו ב{name}. כל טיפ נקרא ומאושר לפני שהוא עולה.</p>
+          <div class="ft-proof">
+            <span class="ft-stack">{faces.map(t => <span class="ft-av" style={`--h:${hue(t.family)}`}>{initial(t.family)}</span>)}</span>
+            <span><b>{tips.length === 1 ? "משפחה אחת" : `${tips.length} משפחות`}</b> {tips.length === 1 ? "שיתפה" : "שיתפו"} טיפים מהטיול</span>
+          </div>
+        </>
+      ) : (
+        <p class="ft-sub">טסתם ל{name} עם הילדים? כאן משפחות משתפות את מה שלמדו בדרך, כדי שהמשפחה הבאה תטייל קל יותר. כל טיפ נקרא ומאושר לפני שהוא עולה.</p>
+      )}
+    </div>
+    {tips.length > 0 && <button type="button" class="ft-btn ft-btn--primary ft-btn--lg" data-ft-compose="head"><span aria-hidden="true">＋</span> שתפו טיפ</button>}
+  </header>
+
+  {tips.length > 0 && (
+    <>
+      {showTools && (
+        <>
+          <div class="ft-bar">
+            <div class="ft-daychips" role="group" aria-label="סינון לפי יום">
+              <button type="button" class="ft-pill" data-day="" aria-pressed="true">הכול <span class="ft-cnt">{tips.length}</span></button>
+              {dayCounts.map(([d, n]) => <button type="button" class="ft-pill" data-day={d} aria-pressed="false">יום {d} <span class="ft-cnt">{n}</span></button>)}
+            </div>
+            <button type="button" class="ft-pill ft-pill--tool" id="ftMoreBtn" aria-expanded="false" aria-controls="ftMore"><span aria-hidden="true">⚙</span> סינון<span class="ft-badge" id="ftMoreCount" hidden>0</span></button>
+          </div>
+          <div class="ft-more" id="ftMore" hidden>
+            <div class="ft-fgroup" data-filter="age" role="group" aria-label="גיל הילדים"><span class="ft-flabel">גיל הילדים</span>
+              {["0-5", "6-10", "11+"].map(v => <button type="button" class="ft-pill" data-v={v} aria-pressed="false">{v}</button>)}</div>
+            {usedTopics.length > 1 && (
+              <div class="ft-fgroup" data-filter="topic" role="group" aria-label="נושא"><span class="ft-flabel">נושא</span>
+                {usedTopics.map(k => <button type="button" class="ft-pill" data-v={k} aria-pressed="false">{TIP_TOPICS[k]}</button>)}</div>
+            )}
+          </div>
+          <div class="ft-resbar">
+            <span id="ftCount" aria-live="polite">{tips.length} טיפים</span>
+            <span class="ft-resbar__end">
+              <button type="button" class="ft-link" id="ftClear" hidden>ניקוי ✕</button>
+              <span class="ft-seg" role="radiogroup" aria-label="מיון"><button type="button" role="radio" aria-checked="true" data-sort="top">מומלצים</button><button type="button" role="radio" aria-checked="false" data-sort="new">חדשים</button><span class="ft-seg__thumb" aria-hidden="true"></span></span>
+            </span>
+          </div>
+        </>
+      )}
+      <div class="ft-feed" id="ftFeed">
+        {sorted.map((t, i) => (
+          <article class:list={["ft-card", { "ft-card--feature": i === 0 && tips.length > 1 }]} data-id={t.id} data-day={t.day ?? ""} data-ages={t.ages.join(",")} data-topics={t.topics.join(",")} data-month={t.month} data-featured={t.featured ? "1" : ""} data-rank={i}>
+            <div class="ft-card__head">
+              <span class="ft-av ft-av--lg" style={`--h:${hue(t.family)}`} aria-hidden="true">{initial(t.family)}</span>
+              <div class="ft-who"><b>{t.family}</b><span class="ft-meta">{t.when}{t.ages.length > 0 && <> · <span class="ft-kids" aria-label={agesLine(t.ages)}>{t.ages.map(a => <span class="ft-kid" aria-hidden="true">🧒 {a}</span>)}</span></>}</span></div>
+              {t.featured && <span class="ft-top">⭐ מומלץ</span>}
+            </div>
+            <p class="ft-card__tip">{t.tip}</p>
+            <div class="ft-card__info">
+              {t.loved && <span><b>אהבו:</b> {t.loved}</span>}
+              {t.topics.slice(0, 2).map(k => <span>{TIP_TOPICS[k]}</span>)}
+              <span class="ft-verified">✓ אושר ע״י אור</span>
+            </div>
+            {t.reply && <div class="ft-reply"><span class="ft-av ft-av--owner" aria-hidden="true">א</span><span><b>אור, מתי טסים:</b> {t.reply}</span></div>}
+            <div class="ft-card__foot">
+              <button type="button" class="ft-helpful" aria-pressed="false" data-helpful={t.id}><span class="ft-ico" aria-hidden="true">👍</span> עזר לי</button>
+              {t.day ? <a class="ft-dayln" href={`#day-${t.day}`} data-ft-scroll-day={t.day}>📍 יום {t.day}{placeOf(t.day) ? ` · ${placeOf(t.day)}` : ""}</a> : <span class="ft-dayln">📍 כללי</span>}
+            </div>
+          </article>
+        ))}
+      </div>
+      <div class="ft-dots" id="ftDots" aria-hidden="true"></div>
+      <div class="ft-empty" id="ftEmpty" hidden>
+        <div class="ft-empty__art" aria-hidden="true">🧭</div>
+        <b>עוד אין טיפ שמתאים לסינון הזה</b>
+        <p>אולי אתם תהיו הראשונים?</p>
+        <button type="button" class="ft-btn ft-btn--primary" data-ft-compose="empty">＋ שתפו טיפ</button>
+      </div>
+    </>
+  )}
+
+  <div class="ft-invite">
+    <div class="ft-invite__art" aria-hidden="true"><span class="ft-stack">{faces.slice(0, 3).map(t => <span class="ft-av" style={`--h:${hue(t.family)}`}>{initial(t.family)}</span>)}<span class="ft-av ft-av--you">את/ה</span></span></div>
+    <div class="ft-invite__text"><b>{tips.length ? `טסתם ל${name} עם הילדים?` : "היו הראשונים לשתף"}</b><span>שתי דקות, בלי הרשמה. הטיפ שלכם יחסוך למשפחה הבאה טעות אחת לפחות.</span></div>
+    <button type="button" class="ft-btn ft-btn--primary" data-ft-compose="invite">שתפו טיפ</button>
+  </div>
+</section>
+
+<div class="ft-sheet" id="ftSheet" role="dialog" aria-modal="true" aria-labelledby="ftSheetTitle" hidden>
+  <div class="ft-sheet__backdrop" data-ft-close></div>
+  <div class="ft-sheet__panel" id="ftPanel">
+    <div class="ft-grab" aria-hidden="true"></div>
+    <header class="ft-sheet__head">
+      <b id="ftSheetTitle">שתפו טיפ על {name}</b>
+      <button type="button" class="ft-iconbtn" data-ft-close aria-label="סגירה">✕</button>
+    </header>
+    <ol class="ft-steps" id="ftSteps" aria-label="שלבים">
+      <li data-s="1" class="is-on"><span class="ft-sdot">1</span><span>מי אתם</span></li>
+      <li data-s="2"><span class="ft-sdot">2</span><span>על מה</span></li>
+      <li data-s="3"><span class="ft-sdot">3</span><span>הטיפ</span></li>
+      <li class="ft-steps__line" aria-hidden="true"><span id="ftStepsFill"></span></li>
+    </ol>
+    <div class="ft-sheet__body">
+      <form id="ftForm" action={formAction("website")} method="POST" novalidate>
+        <input type="hidden" name="_subject" value={`טיפ ממשפחה: ${name}`} />
+        <input type="hidden" name="guide" value={guide} />
+        <input type="hidden" name="kids" id="ftKidsVal" value="5" />
+        <input type="hidden" name="month" id="ftWhenVal" value="" />
+        <input type="hidden" name="day" id="ftDayVal" value="" />
+        <input type="hidden" name="topics" id="ftTopicsVal" value="" />
+        <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" class="ft-hp" />
+
+        <div class="ft-step" data-step="1">
+          <label class="ft-fld" for="ftName"><span>איך לחתום אתכם?</span><input id="ftName" name="family" placeholder="למשל: משפחת לוי, או רק שם פרטי" autocomplete="off" maxlength="30" /></label>
+          <div class="ft-fld"><span id="ftWhenLbl">מתי טסתם?</span>
+            <div class="ft-row2" role="group" aria-labelledby="ftWhenLbl">
+              <select id="ftMonth" aria-label="חודש"><option value="">חודש</option>{MONTHS.map((m, i) => <option value={String(i + 1).padStart(2, "0")}>{m}</option>)}</select>
+              <select id="ftYear" aria-label="שנה">{years.map(y => <option value={y}>{y}</option>)}</select>
+            </div></div>
+          <div class="ft-fld"><span>הילדים בטיול</span><div class="ft-kidsedit" id="ftKids"></div></div>
+        </div>
+
+        <div class="ft-step" data-step="2" hidden>
+          <div class="ft-fld"><span>לאיזה יום במסלול?</span>
+            <div class="ft-chips" data-single="day">
+              <button type="button" class="ft-pill" aria-pressed="false" data-v="">כללי</button>
+              {days.map(d => <button type="button" class="ft-pill" aria-pressed="false" data-v={d.n} title={d.title}>יום {d.n}</button>)}
+            </div></div>
+          <div class="ft-fld"><span>על מה הטיפ? <small>אפשר כמה</small></span>
+            <div class="ft-chips" data-multi="topics">{Object.entries(TIP_TOPICS).map(([k, v]) => <button type="button" class="ft-pill" aria-pressed="false" data-v={k}>{v}</button>)}</div></div>
+          <label class="ft-fld" for="ftLoved"><span>מה הילדים הכי אהבו? <small>לא חובה</small></span>
+            <div class="ft-chips" data-emoji>{["🌊", "🎢", "🌲", "🏰", "🐴", "🍦", "🚡"].map(e => <button type="button" class="ft-pill ft-pill--emoji" aria-pressed="false" data-v={e} aria-label={e}>{e}</button>)}</div>
+            <input id="ftLoved" name="loved" placeholder="במילים: למשל, מגלשת המים בהר" maxlength="40" /></label>
+        </div>
+
+        <div class="ft-step" data-step="3" hidden>
+          <label class="ft-fld" for="ftTip"><span>הטיפ שלכם למשפחה הבאה</span>
+            <textarea id="ftTip" name="tip" rows="4" maxlength="280" placeholder="מה הייתם רוצים לדעת לפני שיצאתם?"></textarea>
+            <span class="ft-meter"><span class="ft-meter__bar"><span id="ftMeter"></span></span><small><span id="ftTipCount">0</span>/280</small></span></label>
+          <div class="ft-hint">💡 טיפ טוב הוא קונקרטי: מתי, איפה, ומה היה עושה את ההבדל.</div>
+          <label class="ft-consent" for="ftOk"><input type="checkbox" id="ftOk" name="consent" value="כן, מאשרים פרסום" /><span>מאשרים לפרסם את הטיפ עם השם וגילאי הילדים. בלי שם משפחה מלא, תמונות או פרטי קשר.</span></label>
+          <p class="ft-err" id="ftErr" role="alert" hidden></p>
+        </div>
+
+        <div class="ft-step ft-step--done" data-step="4" hidden>
+          <svg class="ft-check" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" /><path d="M15 27l7 7 15-16" /></svg>
+          <b>תודה! הטיפ בדרך</b>
+          <p>אור יקרא אותו בימים הקרובים, והוא יעלה למדריך אחרי אישור.</p>
+          <button type="button" class="ft-btn ft-btn--ghost" data-ft-close>חזרה למדריך</button>
+        </div>
+      </form>
+      <aside class="ft-preview" id="ftPreviewWrap" aria-label="תצוגה מקדימה">
+        <span class="ft-preview__label">👀 ככה זה ייראה</span>
+        <div id="ftPreview"></div>
+      </aside>
+    </div>
+    <canvas class="ft-confetti" id="ftConfetti" aria-hidden="true"></canvas>
+    <footer class="ft-sheet__foot" id="ftFoot">
+      <button type="button" class="ft-btn ft-btn--ghost" id="ftBack" hidden>→ חזרה</button>
+      <button type="button" class="ft-btn ft-btn--primary" id="ftNext">המשך ←</button>
+    </footer>
+  </div>
+</div>
+<div class="ft-toast" id="ftToast" role="status" aria-live="polite" hidden></div>
+<script type="application/json" id="ftData" set:html={JSON.stringify({ topics: TIP_TOPICS, wa: `https://wa.me/${site.contact.whatsapp}`, email: site.contact.email, months: MONTHS }).replace(/</g, "\\u003c")} />
+
+<script src="./family-tips.client.ts"></script>
+
