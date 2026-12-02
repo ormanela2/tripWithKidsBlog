@@ -80,8 +80,9 @@ function sectionsOf(html) {
         continue; // the heading text is the heading, not body text
       }
       if (isDay) {
-        const meta = clean(c.querySelector(".day__meta")?.text ?? ""), title = clean(c.querySelector(".day__title")?.text ?? "");
-        secs.push({ heading: [meta.split("·")[0].trim(), title].filter(Boolean).join(": "), anchor: id || curAnchor, text: [] });
+        const dayNo = clean(c.querySelector(".day__meta b")?.text ?? ""), title = clean(c.querySelector(".day__title")?.text ?? "");
+        secs.push({ heading: [dayNo, title].filter(Boolean).join(": "), anchor: id || curAnchor, text: [] });
+        c.querySelector(".day__top")?.remove(); // its date, stop count, badge and preview repeat what the heading and the stops already say
       }
       if (isCat) secs.push({ heading: clean(c.querySelector(".cat-card__title")?.text ?? ""), anchor: c.getAttribute("id") || id || curAnchor, text: [] });
       walk(c);
