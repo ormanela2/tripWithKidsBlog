@@ -50,7 +50,6 @@ const events: any[] = [];
 for (const e of pool) { if (!events.some(x => x.country === e.country)) events.push(e); if (events.length === 4) break; }
 const fmt = (iso: string) => new Date(iso + "T00:00:00Z").toLocaleDateString("he-IL", { day: "numeric", month: "long", timeZone: "UTC" });
 
-const SEARCHES = ["בנסקו", "פארקי מים", "eSIM", "ויניטה", "מה לארוז", "שוק חג המולד", "מלון עם בריכה"];
 const tools = [
   ["🧭", "לאן נטוס?", "6 שאלות, 3 המלצות יעד", "/quiz.html"],
   ["🧮", "מחשבון תקציב", "טיסות, לינה, אוכל ופעילויות", "/budget.html"],
@@ -87,11 +86,6 @@ const tools = [
         </li>
       ))}
     </ul>
-  </section>
-
-  <section class="hm-sec container" aria-labelledby="srch-h">
-    <h2 id="srch-h">מה מחפשים הורים אחרים</h2>
-    <div class="hm-tips">{SEARCHES.map(s => <button type="button" data-sx-q={s}>🔎 {s}</button>)}</div>
   </section>
 
   {events.length > 0 && (
@@ -195,9 +189,6 @@ const tools = [
   .hm-card__t { position: absolute; inset-inline: 14px; bottom: 12px; z-index: 1; display: grid; line-height: 1.25; }
   .hm-card__t b { font-family: var(--font-heading); font-weight: 400; font-size: 21px; }
   .hm-card__t small { opacity: .92; font-size: 13.5px; }
-  .hm-tips { display: flex; flex-wrap: wrap; gap: 8px; }
-  .hm-tips button { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--sand-dark); background: #fff; font: inherit; font-size: 15px; cursor: pointer; transition: border-color .15s, background .15s; }
-  .hm-tips button:hover { border-color: var(--teal); background: var(--cream); }
   .hm-evs { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
   .hm-ev { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 12px; align-items: center; padding: 10px; border: 1px solid var(--sand-dark); border-radius: 16px; text-decoration: none; background: #fff; color: inherit; transition: box-shadow .2s, transform .2s; }
   .hm-ev:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
