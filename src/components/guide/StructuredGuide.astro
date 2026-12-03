@@ -103,7 +103,7 @@ const waText = `היי, קראתי את ${g.title} ויש לי שאלה`;
   <div class="gd" style={`--dest:${g.color};--dest-dark:${g.colorDark ?? g.color}`} data-good-to-know-country={g.country}>
     <div class="container">
       <header class="hero">
-        <Photo src={g.hero.image} alt={g.hero.alt || ""} decorative={!g.hero.alt} widths={[640, 960, 1280, 1600]} sizes="(max-width: 1200px) 100vw, 1160px" priority class="hero__img" />
+        <Photo src={g.hero.image} alt={g.hero.alt || ""} decorative={!g.hero.alt} widths={[640, 960, 1280, 1440]} sizes="(max-width: 1200px) 100vw, 1160px" priority class="hero__img" />
         <div class="hero__inner">
           <div>
             <nav class="crumbs" aria-label="מיקום באתר"><a href="/destinations.html">יעדים</a><span aria-hidden="true">›</span><span>{g.name}</span></nav>

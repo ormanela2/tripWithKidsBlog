@@ -6,10 +6,13 @@ name: סלובניה
 country: SI
 hub: slovenia
 hero:
-  image: ../../assets/photos/slovenia.webp
+  image: ../../assets/photos/commons/slovenia-day4.jpg
   subtitle: אגם Bled כמו מתוך אגדה, מערת נטיפים ענקית, ערוצים ירוקים וגני פרחים - סלובניה היא המדינה הכי יפה שלא ידעתם שאתם חייבים לבקר בה
-  osmCredit: true
-  alt: אגם בלד בסלובניה
+  alt: האי באגם Bled
+  credit:
+    author: Jakub Hałun
+    license: CC BY 4.0
+    url: https://commons.wikimedia.org/wiki/File:Bled_Island_in_Lake_Bled,_Slovenia,_20240504_0901_8297.jpg
 trip:
   dates: 7 ימים
   days: 7

@@ -4,7 +4,8 @@
  * Filters, the flight strip and the quick-look dialog run on the page's own data.
  */
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { destinations, articles } from "../data/destinations";
+import { destinations, articles, destinationPhotoFiles } from "../data/destinations";
+import { creditFor } from "../lib/photo-credits";
 import { site, whatsappLink } from "../config/site";
 import { breadcrumb, itemList } from "../lib/schema";
 import { getImage } from "astro:assets";
@@ -16,6 +17,7 @@ const byHours = [...new Set(destinations.map(d => d.flightHours))].sort((a, b) =
   .map(h => ({ h, left: (h / MAX_H) * 100, items: destinations.filter(d => d.flightHours === h) }));
 const ticks = [0, 1, 2, 3, 4].map(h => ({ h, left: (h / MAX_H) * 100, label: h === 0 ? "תל אביב" : h === 1 ? "שעה" : h === 2 ? "שעתיים" : `${h} שעות` }));
 // The quick look swaps its photo in script, so it gets one optimised URL per destination.
+const photoCredits = destinations.map(d => ({ d, credit: destinationPhotoFiles[d.id] ? creditFor(destinationPhotoFiles[d.id]) : null })).filter(x => x.credit);
 const quickImages = await Promise.all(destinations.map(d => getImage({ src: d.image, width: Math.min(960, d.image.width), format: "webp" })));
 const data = JSON.stringify(destinations.map((d, i) => ({ ...d, image: quickImages[i]!.src, flight: flightLabel(d.flightHours) }))).replace(/</g, "\\u003c");
 const schema = [
@@ -147,6 +149,12 @@ const schema = [
   </dialog>
 
   <script type="application/json" id="destData" set:html={data} />
+  {photoCredits.length > 0 && (
+    <details class="dest-credits container">
+      <summary>📷 קרדיט לתמונות</summary>
+      <ul>{photoCredits.map(({ d, credit }) => <li>{d.name}: {credit!.url ? <a href={credit!.url} target="_blank" rel="noopener">{credit!.author}</a> : credit!.author} · {credit!.license}</li>)}</ul>
+    </details>
+  )}
 </BaseLayout>
 
 <script>
@@ -346,4 +354,8 @@ const schema = [
     .tile:hover, .tile.is-active, .pin:hover, .pin.is-active { transform: none; }
     .tile:hover .tile__link :global(img) { transform: none; }
   }
+  .dest-credits { margin: 28px auto 40px; font-size: 13px; color: #5d625f; }
+  .dest-credits summary { cursor: pointer; }
+  .dest-credits ul { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 6px 0 0; list-style: none; }
+  .dest-credits a { color: inherit; }
 </style>

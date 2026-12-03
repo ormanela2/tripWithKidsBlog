@@ -145,7 +145,7 @@ for (const [code, g] of Object.entries(gtk)) {
 }
 
 // ---- meta for the results UI: destination names, day counts, which photos exist ----
-const COVERS = { bulgaria: "bulgaria-hero", austria: "austria-day1", budapest: "budapest-day4", athens: "athens-day4", slovenia: "slovenia-day4", romania: "romania-day1", slovakia: "slovakia-day8", czechia: "czechia-day9", warsaw: "warsaw-day8", "poland-south": "poland-south-day6" };
+const COVERS = { bulgaria: "bulgaria-hero", austria: "austria-day1", budapest: "budapest-day4", athens: "athens-hero", slovenia: "slovenia-day4", romania: "romania-day1", slovakia: "slovakia-day8", czechia: "czechia-day9", warsaw: "warsaw-day8", "poland-south": "poland-south-day6" };
 const meta = { short: {}, days: {}, destImgs: Object.keys(COVERS), dayImgs: [] };
 for (const slug of Object.keys(COVERS)) {
   const fm = readFileSync(`src/content/guides/${slug}.md`, "utf8").replace(/\r\n/g, "\n").match(/^---\n([\s\S]*?)\n---/);

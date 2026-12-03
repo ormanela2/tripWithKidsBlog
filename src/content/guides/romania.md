@@ -8,7 +8,7 @@ hub: romania
 color: "#002B7F"
 feedbackForm: xeenvgaq
 hero:
-  image: ../../assets/photos/romania.webp
+  image: ../../assets/photos/commons/romania-day1.jpg
   partnerCta:
     url: /car-rental-klasswagen.html
     label: השכרת רכב · קוד MATAY · 10% על תוספות
@@ -19,8 +19,11 @@ hero:
       target: car-rental-klasswagen
       code: MATAY
   subtitle: טירת דרקולה, הרי הקרפטים, Dino Park וטבע מדהים - הפתעה אמיתית לטיול משפחתי שלא שוכחים
-  osmCredit: true
-  alt: נוף כפרי ברומניה
+  alt: טירת ברן ברומניה
+  credit:
+    author: Todor Bozhinov
+    license: CC BY-SA 4.0
+    url: https://commons.wikimedia.org/wiki/File:Bran_Castle_TB1.jpg
 trip:
   days: 7
   dates: 7 ימים

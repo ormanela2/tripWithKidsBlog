@@ -8,10 +8,13 @@ hub: athens
 color: "#1565C0"
 colorDark: "#0D47A1"
 hero:
-  image: ../../assets/photos/athens.webp
+  image: ../../assets/photos/commons/athens-hero.jpg
   subtitle: 5 ימים של אטרקציות, היסטוריה ואי אגינה - מסלול מלא מהניסיון האישי שלנו עם 3 ילדים.
-  osmCredit: true
-  alt: אתונה
+  alt: האקרופוליס באתונה, מבט מגבעת פילופאפוס
+  credit:
+    author: A.Savin
+    license: CC BY-SA 3.0
+    url: https://commons.wikimedia.org/wiki/File:Attica_06-13_Athens_50_View_from_Philopappos_-_Acropolis_Hill.jpg
 bestMonths:
   - 5
   - 6

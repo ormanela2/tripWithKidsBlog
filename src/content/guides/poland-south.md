@@ -9,10 +9,13 @@ feedbackForm: meenvgly
 color: "#dc143c"
 colorDark: "#a00f29"
 hero:
-  image: ../../assets/photos/poland-south.webp
+  image: ../../assets/photos/commons/poland-south-day6.jpg
   subtitle: זקופנה שמוקפת בהרי הטטרה, עמק קושיליסקה לטיולים סביב הנהר, זקופנה היפה עם המדרחוב שוקק החיים, פארק מים - דרום פולין הפתיעה אותנו ממש לטובה.
-  osmCredit: true
-  alt: הרי הטטרה ליד זקופנה
+  alt: טירה על גדת אגם בדרום פולין
+  credit:
+    author: Pudelek
+    license: CC BY-SA 4.0
+    url: https://commons.wikimedia.org/wiki/File:Niedzica_Castle_(by_Pudelek).jpg
 trip:
   dates: 7-8 ימים מומלץ
   days: 8

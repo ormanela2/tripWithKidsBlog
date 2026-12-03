@@ -6,9 +6,8 @@ name: סלובקיה
 country: SK
 hub: slovakia
 hero:
-  image: ../../assets/photos/slovakia.webp
+  image: ../../assets/photos/commons/slovakia-day8.jpg
   subtitle: טירות מהאגדות, הרי הטטרה, נהר הדנובה ובירה ציורית - סלובקיה היא אחת ההפתעות הכי טובות של אירופה לטיול משפחתי
-  osmCredit: true
   partnerCta:
     url: /car-rental-partners.html
     label: השכרת רכב BARKRO · קוד MATAY6 −6%
@@ -17,7 +16,11 @@ hero:
       partner: barkro
       code: MATAY6
       source: slovakia-hero-text
-  alt: הרי הטטרה בסלובקיה
+  alt: טירת ספיש על גבעה ירוקה
+  credit:
+    author: Jakub Hałun
+    license: CC BY-SA 4.0
+    url: https://commons.wikimedia.org/wiki/File:20180503_Zamek_Spiski_2980_DxO.jpg
 trip:
   days: 11
   flight: טיסה לבודפשט

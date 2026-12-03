@@ -6,9 +6,8 @@ name: דרום צ'כיה
 country: CZ
 hub: czechia
 hero:
-  image: ../../assets/photos/czechia.webp
+  image: ../../assets/photos/commons/czechia-day9.jpg
   subtitle: מסלול הצמרות של ליפנו שממנו רואים את כל האגם, ראפטינג של 45 דקות בנהר ולטאבה בין עצים ירוקים, עיירת טירות שנראית כמו מתוך ספר אגדות, בובסלד שהילדים מבקשים לחזור שוב ושוב - ופראג שמחכה לכם בסוף כבונוס שאי אפשר לפספס. צ'כיה היא אחת ההפתעות הכי טובות שנתקלנו בהן - גם יפה, זולה וגם טיסה לא ארוכה מדי, אזור מדהים שילדים פשוט מתים לחזור שוב ושוב.
-  osmCredit: true
   partnerCta:
     url: /car-rental-partners.html
     label: השכרת רכב BARKRO · קוד MATAY6 (6%)
@@ -17,7 +16,11 @@ hero:
       partner: barkro
       code: MATAY6
       source: czechia-hero-text
-  alt: צ'סקי קרומלוב
+  alt: טירת פראג מעבר לנהר
+  credit:
+    author: Godot13
+    license: CC BY-SA 4.0
+    url: https://commons.wikimedia.org/wiki/File:Czech-2013-Prague-View_from_Charles_Bridge_of_Prague_Castle.jpg
 trip:
   days: 11
   dates: 10-14 ימים

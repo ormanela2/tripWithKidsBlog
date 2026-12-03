@@ -6,9 +6,8 @@ name: בודפשט
 country: HU
 hub: budapest
 hero:
-  image: ../../assets/photos/budapest.webp
+  image: ../../assets/photos/commons/budapest-day4.jpg
   subtitle: עיר מלאת קסם על גדות הדנובה - רחובות מלאי חיים, מסעדות טעימות, פארק מים מטורף ואטרקציות לכל גיל
-  osmCredit: true
   partnerCta:
     url: /car-rental-partners.html
     label: השכרת רכב BARKRO · קוד MATAY6 −6%
@@ -17,7 +16,11 @@ hero:
       partner: barkro
       code: MATAY6
       source: budapest-hero-text
-  alt: בודפשט על גדות הדנובה
+  alt: בניין הפרלמנט בבודפשט על גדת הדנובה
+  credit:
+    author: Godot13
+    license: CC BY-SA 4.0
+    url: https://commons.wikimedia.org/wiki/File:HUN-2015-Budapest-Hungarian_Parliament_(Budapest)_2015-01.jpg
 trip:
   days: 6
   dates: 5-6 ימים
