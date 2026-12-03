@@ -257,7 +257,7 @@ const carriedFields = ({ image }: { image: () => z.ZodType }) => ({
   /** Reading-progress plane in the menu bar, as the live page has. */
   readProgress: z.boolean().default(false),
   /** Newsletter pop-up, as the live page has (on 31 of the live pages). */
-  newsletter: z.boolean().default(true),
+  newsletter: z.boolean().default(false),
   /** The page has affiliate links: show the partner disclosure at the end of the page. */
   partnerNote: z.boolean().default(false),
   draft: z.boolean().default(false),

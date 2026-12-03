@@ -22,10 +22,10 @@ type Props = SeoProps & {
   floatNav?: boolean;
   /** Floating WhatsApp button (live: packing page only). */
   whatsappFloat?: boolean;
-  /** Newsletter pop-up (opens from "#newsletter" links). On by default, as on the live site. */
+  /** Newsletter pop-up (opens from "#newsletter" links). Off for now (owner, 3 Dec 2026): no sign-up anywhere until the consent wording and mailing setup are ready. */
   newsletter?: boolean;
 };
-const { readProgress, stay22, floatNav = false, whatsappFloat = false, newsletter = true, ...seo } = Astro.props;
+const { readProgress, stay22, floatNav = false, whatsappFloat = false, newsletter = false, ...seo } = Astro.props;
 const stay22Id = stay22 ? site.partners.stay22.partnerId : null;
 ---
 <!doctype html>

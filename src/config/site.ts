@@ -27,14 +27,13 @@ export const site = {
     { href: "/packages.html", label: "חבילות תכנון", sub: "תכנון מותאם משפחות", icon: "packages", badge: "חבילה אחת" },
     { href: "/about.html", label: "אודות", icon: "info" },
   ],
-  community: { href: "/tips.html#newsletter", label: "מצטרפים לקהילה", sub: "עדכונים וטיפים מהשטח" },
 
   footer: {
     tagline: "טיולים שמתחילים בשיחה אחת, ומסתיימים בזכרון שהילדים שלך יספרו לנכדים שלך.",
     columns: [
       { title: "ניווט", links: [["/", "דף הבית"], ["/tips.html", "טיפים"], ["/destinations.html", "יעדים"], ["/about.html", "אודות"]] },
       { title: "יעדים פופולריים", links: [["/slovakia.html", "סלובקיה עם ילדים"], ["/warsaw.html", "פולין - וורשה עם ילדים"], ["/romania.html", "רומניה עם ילדים"], ["/austria.html", "אוסטריה עם ילדים"]], more: ["/destinations.html", "לכל היעדים ←"] },
-      { title: "שירותים", links: [["/packages.html", "חבילות תכנון"], ["/services.html", "תכנון אישי"], ["/weather.html", "מזג אוויר"], ["/tips.html#newsletter", "צור קשר"]] },
+      { title: "שירותים", links: [["/packages.html", "חבילות תכנון"], ["/services.html", "תכנון אישי"], ["/weather.html", "מזג אוויר"], ["https://wa.me/972546758145", "צור קשר"]] },
     ],
   },
 
