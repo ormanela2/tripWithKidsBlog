@@ -12,7 +12,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "postbuild": "node scripts/check-images.mjs && node scripts/build-search-index.mjs",
+    "postbuild": "node scripts/check-images.mjs && node scripts/build-search-index.mjs && node scripts/search/test.mjs --min 0.9",
     "search:test": "node scripts/search/test.mjs"
   },
   "dependencies": {

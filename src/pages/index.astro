@@ -1,18 +1,251 @@
 ---
-// Same behaviour as the live site: the home address sends visitors to services.html.
-// Replaced by a real home page later in the migration.
+/**
+ * Home page (design approved by the owner, 3 Dec 2026, mockup "דף הבית החדש עם חיפוש").
+ * Before this, "/" redirected to services.html. Every text, testimonial and price here is copied from the existing
+ * pages (services, packages); upcoming events come from the events calendar at build time.
+ */
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Photo from "../components/Photo.astro";
+import SearchBar from "../components/search/SearchBar.astro";
+import { destinations } from "../data/destinations";
+import eventsData from "../data/events.json";
+import { creditFor } from "../lib/photo-credits";
+import { itemList } from "../lib/schema";
+import { site } from "../config/site";
+import hero from "../assets/photos/commons/slovenia-day4.jpg";
+import family from "../assets/photos/familyPicFrontPage.webp";
+import c_bulgaria from "../assets/photos/commons/bulgaria-hero.jpg";
+import c_austria from "../assets/photos/commons/austria-day1.jpg";
+import c_budapest from "../assets/photos/commons/budapest-day4.jpg";
+import c_athens from "../assets/photos/commons/athens-day4.jpg";
+import c_slovenia from "../assets/photos/commons/slovenia-day4.jpg";
+import c_romania from "../assets/photos/commons/romania-day1.jpg";
+import c_slovakia from "../assets/photos/commons/slovakia-day8.jpg";
+import c_czechia from "../assets/photos/commons/czechia-day9.jpg";
+import c_warsaw from "../assets/photos/commons/warsaw-day8.jpg";
+import c_poland_south from "../assets/photos/commons/poland-south-day6.jpg";
+
+// Cover photo per destination (Wikimedia Commons, credited at the bottom of the page like in the guides).
+const covers: Record<string, { img: ImageMetadata; file: string; alt: string }> = {
+  bulgaria: { img: c_bulgaria, file: "bulgaria-hero.jpg", alt: "החצר של מנזר רילה" },
+  austria: { img: c_austria, file: "austria-day1.jpg", alt: "כנסייה בעיירה באלפים האוסטריים" },
+  budapest: { img: c_budapest, file: "budapest-day4.jpg", alt: "בניין הפרלמנט בבודפשט על גדת הדנובה" },
+  athens: { img: c_athens, file: "athens-day4.jpg", alt: "נמל עם בתים צבעוניים ביוון" },
+  slovenia: { img: c_slovenia, file: "slovenia-day4.jpg", alt: "האי באגם Bled" },
+  romania: { img: c_romania, file: "romania-day1.jpg", alt: "טירת ברן ברומניה" },
+  slovakia: { img: c_slovakia, file: "slovakia-day8.jpg", alt: "טירת ספיש על גבעה ירוקה" },
+  czechia: { img: c_czechia, file: "czechia-day9.jpg", alt: "טירת פראג מעבר לנהר" },
+  warsaw: { img: c_warsaw, file: "warsaw-day8.jpg", alt: "מגדל אדום בחומות וורשה" },
+  "poland-south": { img: c_poland_south, file: "poland-south-day6.jpg", alt: "טירה על אגם בדרום פולין" },
+};
+const ORDER = ["bulgaria", "austria", "budapest", "athens", "slovenia", "romania", "slovakia", "czechia", "warsaw", "poland-south"];
+const cards = ORDER.map(id => ({ d: destinations.find(x => x.id === id)!, c: covers[id] }));
+const credits = [...new Set(ORDER.map(id => covers[id].file))].map(file => ({ file, credit: creditFor(file) })).filter(x => x.credit);
+
+// Upcoming events (markets and family events), one per country, soonest to end first.
+const today = new Date().toISOString().slice(0, 10);
+const EV_COVER: Record<string, string> = { austria: "austria", hungary: "budapest", romania: "romania", slovakia: "slovakia", czechia: "czechia", poland: "warsaw", slovenia: "slovenia", greece: "athens" };
+const pool = (eventsData as any).events.filter((e: any) => e.end >= today && (e.type === "market" || e.type === "kids") && EV_COVER[e.country]).sort((a: any, b: any) => a.end.localeCompare(b.end));
+const events: any[] = [];
+for (const e of pool) { if (!events.some(x => x.country === e.country)) events.push(e); if (events.length === 4) break; }
+const fmt = (iso: string) => new Date(iso + "T00:00:00Z").toLocaleDateString("he-IL", { day: "numeric", month: "long", timeZone: "UTC" });
+
+const SEARCHES = ["בנסקו", "פארקי מים", "eSIM", "ויניטה", "מה לארוז", "שוק חג המולד", "מלון עם בריכה"];
+const tools = [
+  ["🧭", "לאן נטוס?", "6 שאלות, 3 המלצות יעד", "/quiz.html"],
+  ["🧮", "מחשבון תקציב", "טיסות, לינה, אוכל ופעילויות", "/budget.html"],
+  ["⛅", "מזג אוויר ביעד", "תחזית לפי עיר", "/weather.html"],
+  ["🎒", "רשימת ציוד", "לפי עונה וגיל הילדים", "/packing.html"],
+  ["📅", "לוח אירועים", "פסטיבלים, שווקים וחגים", "/calendar.html"],
+  ["📶", "eSIM לטיול", "גלישה מהרגע שנוחתים", "/esim.html"],
+];
 ---
-<!doctype html>
-<html lang="he" dir="rtl">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>מתי טסים - טיולים משפחתיים לחו"ל</title>
-    <meta http-equiv="refresh" content="0; url=/services.html" />
-    <!-- Canonical = the page visitors land on, so Google indexes services.html and not this redirect (also left out of the sitemap). -->
-    <link rel="canonical" href="https://mataytasim.co.il/services.html" />
-  </head>
-  <body>
-    <p><a href="/services.html">מעבר לדף הבית</a></p>
-  </body>
-</html>
+<BaseLayout
+  title="מתי טסים - טיולים משפחתיים באירופה: מדריכים, מסלולים וכלים"
+  description="מדריכי יעד עם מסלול יום אחר יום, אטרקציות לילדים, לוח אירועים וכלי תכנון לטיול משפחתי באירופה. מטיולים אמיתיים של אור, אבא לשלושה."
+  schema={[itemList("יעדים לטיול משפחתי באירופה", destinations.map(d => ({ name: `${d.name} עם ילדים`, path: d.url })))]}
+>
+  <section class="home-hero" data-sx-hero aria-labelledby="home-h">
+    <Photo src={hero} alt="" decorative priority widths={[640, 960, 1280, 1600]} sizes="100vw" class="home-hero__img" />
+    <div class="container home-hero__in">
+      <h1 id="home-h">לאן טסים עם הילדים?</h1>
+      <p class="home-hero__sub">יעדים, אטרקציות, אירועים וכלי תכנון, הכול במקום אחד</p>
+      <SearchBar variant="hero" id="sxh" />
+    </div>
+  </section>
+
+  <section class="hm-sec container" aria-labelledby="pop-h">
+    <h2 id="pop-h">יעדים פופולריים</h2>
+    <p class="hm-lede">מדריכים מטיולים אמיתיים, עם מסלול יום אחר יום</p>
+    <ul class="hm-cards">
+      {cards.map(({ d, c }) => (
+        <li>
+          <a class="hm-card" href={d.url}>
+            <Photo src={c.img} alt={c.alt} widths={[320, 480, 640]} sizes="(max-width: 600px) 46vw, (max-width: 1000px) 30vw, 220px" />
+            <span class="hm-card__t"><b>{d.name}</b><small>{d.days} · מדריך מלא</small></span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="hm-sec container" aria-labelledby="srch-h">
+    <h2 id="srch-h">מה מחפשים הורים אחרים</h2>
+    <div class="hm-tips">{SEARCHES.map(s => <button type="button" data-sx-q={s}>🔎 {s}</button>)}</div>
+  </section>
+
+  {events.length > 0 && (
+    <section class="hm-sec container" aria-labelledby="ev-h">
+      <h2 id="ev-h">אירועים קרובים באירופה</h2>
+      <p class="hm-lede">שווקי חג המולד ואירועים למשפחות, מתוך <a href="/calendar.html">לוח האירועים שלנו</a></p>
+      <ul class="hm-evs">
+        {events.map(e => (
+          <li>
+            <a class="hm-ev" href="/calendar.html">
+              <span class="hm-ev__i"><Photo src={covers[EV_COVER[e.country]].img} alt="" decorative widths={[160, 240]} sizes="76px" /></span>
+              <span class="hm-ev__t"><small>{e.city} · עד {fmt(e.end)}</small><b>{e.title}</b></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <section class="hm-about container" aria-labelledby="about-h">
+    <div class="hm-about__pic"><Photo src={family} alt="אור ומשפחתו בטיול בהרי הטטרה" widths={[480, 720, 960]} sizes="(max-width: 800px) 100vw, 520px" /></div>
+    <div class="hm-about__tx">
+      <h2 id="about-h">היי, אני אור. אבא ל-3 ואני ממש אוהב לתכנן טיולים</h2>
+      <p>מה שלמדתי בשטח הוא הפער בין מפה מושקעת לבין יום רגיל בדרך עם ילדים: צריך קצב ריאלי, לינה שנוחה גם אחרי נסיעה ארוכה, ומסלול שלא שובר את כולם.</p>
+      <p>ב"מתי טסים" אני בונה למשפחות את השילוב הזה בדיוק: פחות טאבים פתוחים, פחות ריב על מה עושים מחר, ויותר ביטחון בכל יום בדרך.</p>
+      <a class="hm-btn hm-btn--teal" href="/about.html">עוד עליי ←</a>
+    </div>
+  </section>
+
+  <section class="hm-sec container" aria-labelledby="how-h">
+    <h2 id="how-h">איך זה עובד</h2>
+    <ol class="hm-steps">
+      <li><i>1</i><b>צרו קשר</b><span>וואטסאפ, טופס או אימייל. כל דרך שנוחה לכם.</span></li>
+      <li><i>2</i><b>שלב התכנון</b><span>אני בונה מסלול מלא מותאם לכם: כל יום, כל פרט, בזמן שהובטח.</span></li>
+      <li><i>3</i><b>טסים בראש שקט</b><span>התוכנית ביד, אני זמין. ילדים שמחים, הורים רגועים.</span></li>
+    </ol>
+  </section>
+
+  <section class="hm-pkg container" aria-labelledby="pkg-h">
+    <div class="hm-pkg__in">
+      <div>
+        <h2 id="pkg-h">תכנון משפחתי מלא</h2>
+        <p>מסלול בקצב של משפחה, לינה נכונה לאזור, ואטרקציות שמתאימות לגיל, בלי להציף אתכם באופציות.</p>
+        <ul>
+          <li>המלצות למסלולים: מרחקים וקצב שמתאימים לילדים</li><li>המלצות לינה לפי תקציב</li><li>אטרקציות לפי גיל הילדים</li><li>גיליון לכל יום</li>
+          <li>רשימת טיפים להכרת המקום</li><li>רשימת ציוד מלאה</li><li>התאמות אישיות עד לפני הטיול</li>
+        </ul>
+      </div>
+      <div class="hm-pkg__pr"><b>₪900</b><small>לתכנון טיול עד 7 ימים</small><a class="hm-btn hm-btn--amber" href="/questionnaire_form.html">למילוי שאלון והזמנה</a></div>
+    </div>
+  </section>
+
+  <section class="hm-sec container" aria-labelledby="q-h">
+    <h2 id="q-h">משפחות שכבר טסו איתנו</h2>
+    <div class="hm-qs">
+      <figure><blockquote>אור בנה לנו מסלול לבודפשט עם הילדים, בהתחלה פחדתי להסתובב בתוך העיר אבל בעזרת הטיפים של אור - הילדים נרדמו מאושרים בסוף כל ערב. שווה כל שקל ועוד קצת.</blockquote><figcaption><b>משפחת קירשנבוים</b>בודפשט · סוכות 2025</figcaption></figure>
+      <figure><blockquote>טיול לרומניה הכפרית עם ילדים נשמע מאתגר - אבל אור הפך את זה לקל. המסלול היה מדויק, הלינה הייתה מושלמת והילדים עדיין מדברים על הטיול ביער הנסתר. תודה ענקית!</blockquote><figcaption><b>משפחת ברקאי</b>רומניה · פסח 2025</figcaption></figure>
+      <figure><blockquote>חיפשנו טיול באוסטריה שיתאים לילדים בגילאים שונים ואור הצליח לעשות את הבלתי יאמן, פשוט כולם נהנו מהגדול עד לקטנה כולל אנחנו ההורים, מומלץ בחום!</blockquote><figcaption><b>משפחת פאר</b>אוסטריה · קיץ 2025</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="hm-sec container" aria-labelledby="tools-h">
+    <h2 id="tools-h">כלים שיעזרו לכם לתכנן</h2>
+    <ul class="hm-tools">
+      {tools.map(([icon, name, sub, href]) => <li><a class="hm-tool" href={href}><i aria-hidden="true">{icon}</i><span><b>{name}</b><small>{sub}</small></span></a></li>)}
+    </ul>
+  </section>
+
+  <section class="hm-nl container" aria-labelledby="nl-h">
+    <div><h2 id="nl-h">מצטרפים לקהילה</h2><p>עדכונים וטיפים מהשטח, ישר למייל.</p></div>
+    <a class="hm-btn hm-btn--teal" href={site.community.href}>הצטרפות</a>
+  </section>
+
+  {credits.length > 0 && (
+    <details class="hm-credits container">
+      <summary>📷 קרדיט לתמונות</summary>
+      <ul>{credits.map(({ credit: c }) => <li>{c!.url ? <a href={c!.url} target="_blank" rel="noopener">{c!.author}</a> : c!.author} · {c!.license}</li>)}</ul>
+    </details>
+  )}
+</BaseLayout>
+
+<style>
+  /* hero */
+  .home-hero { position: relative; z-index: 5; color: #fff; padding: 56px 0 64px; isolation: isolate; background: #244; } /* above the sections below, so the dropdown is not cut off */
+  .home-hero :global(.home-hero__img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+  .home-hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(13,43,45,.6), rgba(13,43,45,.4) 45%, rgba(13,43,45,.8)); z-index: -1; }
+  .home-hero h1 { font-family: var(--font-heading); font-weight: 400; font-size: clamp(32px, 5vw, 52px); line-height: 1.15; margin: 0 0 6px; text-align: center; text-shadow: 0 2px 14px rgba(0,0,0,.4); color: #fff; }
+  .home-hero__sub { margin: 0 0 22px; text-align: center; font-size: 18px; opacity: .95; }
+  @media (max-width: 640px) { .home-hero { padding: 36px 0 44px; } .home-hero__sub { font-size: 16px; } }
+  /* sections */
+  .hm-sec { padding-top: 44px; }
+  .hm-sec h2, .hm-pkg h2, .hm-nl h2 { font-family: var(--font-heading); font-weight: 400; font-size: clamp(1.5rem, 3vw, 1.9rem); color: var(--teal-dark); margin: 0 0 4px; line-height: 1.2; }
+  .hm-lede { margin: 0 0 18px; color: #566160; }
+  .hm-lede a { color: var(--teal); }
+  ul { list-style: none; padding: 0; margin: 0; }
+  .hm-cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+  .hm-card { position: relative; display: block; aspect-ratio: 4 / 5; border-radius: 18px; overflow: hidden; color: #fff; text-decoration: none; box-shadow: var(--shadow-sm); transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s; }
+  .hm-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+  .hm-card :global(img) { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .hm-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(13,43,45,.85)); }
+  .hm-card__t { position: absolute; inset-inline: 14px; bottom: 12px; z-index: 1; display: grid; line-height: 1.25; }
+  .hm-card__t b { font-family: var(--font-heading); font-weight: 400; font-size: 21px; }
+  .hm-card__t small { opacity: .92; font-size: 13.5px; }
+  .hm-tips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .hm-tips button { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--sand-dark); background: #fff; font: inherit; font-size: 15px; cursor: pointer; transition: border-color .15s, background .15s; }
+  .hm-tips button:hover { border-color: var(--teal); background: var(--cream); }
+  .hm-evs { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+  .hm-ev { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 12px; align-items: center; padding: 10px; border: 1px solid var(--sand-dark); border-radius: 16px; text-decoration: none; background: #fff; color: inherit; transition: box-shadow .2s, transform .2s; }
+  .hm-ev:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+  .hm-ev__i { width: 76px; height: 76px; border-radius: 12px; overflow: hidden; display: block; }
+  .hm-ev__i :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .hm-ev__t { display: grid; gap: 2px; min-width: 0; }
+  .hm-ev__t small { color: #566160; font-size: 13px; }
+  .hm-ev__t b { color: var(--teal-dark); line-height: 1.3; font-size: 15.5px; }
+  /* about */
+  .hm-about { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 28px; align-items: center; margin-top: 44px; padding: 0; background: var(--cream); border: 1px solid var(--sand-dark); border-radius: 24px; overflow: hidden; max-width: calc(1200px - 48px); }
+  .hm-about__pic { align-self: stretch; min-height: 300px; }
+  .hm-about__pic :global(img) { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .hm-about__tx { padding: 28px 8px 28px 32px; }
+  .hm-about h2 { font-family: var(--font-heading); font-weight: 400; font-size: 28px; color: var(--teal-dark); margin: 0 0 10px; line-height: 1.25; }
+  .hm-about p { margin: 0 0 12px; color: #39413f; }
+  .hm-btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 999px; font-weight: 700; text-decoration: none; transition: transform .15s, background .2s; }
+  .hm-btn:active { transform: scale(.97); }
+  .hm-btn--teal { background: var(--teal); color: #fff; } .hm-btn--teal:hover { background: var(--teal-dark); }
+  .hm-btn--amber { background: var(--amber); color: #2c2108; } .hm-btn--amber:hover { background: var(--amber-light); }
+  .hm-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 14px; }
+  .hm-steps li { padding: 18px; border-radius: 18px; background: #f6f2ea; display: grid; gap: 4px; }
+  .hm-steps i { font-style: normal; width: 34px; height: 34px; border-radius: 50%; background: var(--teal); color: #fff; display: grid; place-items: center; font-weight: 700; }
+  .hm-steps b { color: var(--teal-dark); font-size: 17px; } .hm-steps span { color: #566160; font-size: 15px; }
+  .hm-pkg { padding-top: 24px; }
+  .hm-pkg__in { border-radius: 24px; background: linear-gradient(135deg, var(--teal-dark), var(--teal)); color: #fff; padding: 28px 30px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; align-items: center; position: relative; overflow: hidden; }
+  .hm-pkg__in::after { content: ""; position: absolute; inset-inline-end: -70px; top: -70px; width: 240px; height: 240px; border-radius: 50%; background: radial-gradient(circle, rgba(232,160,69,.32), transparent 70%); pointer-events: none; }
+  .hm-pkg h2 { color: #fff; font-size: 26px; } .hm-pkg p { margin: 0 0 10px; opacity: .92; }
+  .hm-pkg ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 4px 18px; font-size: 15px; }
+  .hm-pkg li::before { content: "✓ "; color: var(--amber); font-weight: 700; }
+  .hm-pkg__pr { text-align: center; position: relative; z-index: 1; }
+  .hm-pkg__pr b { display: block; font-family: var(--font-heading); font-weight: 400; font-size: 46px; line-height: 1; }
+  .hm-pkg__pr small { display: block; opacity: .9; margin: 4px 0 12px; }
+  .hm-qs { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-top: 14px; }
+  .hm-qs figure { margin: 0; padding: 20px 22px; border-radius: 18px; border: 1px solid var(--sand-dark); background: #fff; display: grid; gap: 12px; align-content: space-between; box-shadow: var(--shadow-sm); }
+  .hm-qs blockquote { margin: 0; font-size: 15.5px; line-height: 1.7; position: relative; padding-inline-start: 22px; }
+  .hm-qs blockquote::before { content: "”"; position: absolute; inset-inline-start: -2px; top: -8px; font-family: var(--font-heading); font-size: 40px; color: #f0c98c; }
+  .hm-qs figcaption { font-size: 14px; color: #566160; } .hm-qs figcaption b { display: block; color: var(--teal-dark); }
+  .hm-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; margin-top: 14px; }
+  .hm-tool { display: grid; grid-template-columns: 50px minmax(0, 1fr); gap: 12px; align-items: center; padding: 14px; border-radius: 16px; border: 1px solid var(--sand-dark); background: #fff; text-decoration: none; color: inherit; transition: box-shadow .2s, transform .2s; }
+  .hm-tool:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+  .hm-tool i { font-style: normal; width: 50px; height: 50px; border-radius: 14px; display: grid; place-items: center; font-size: 25px; background: #f6f2ea; }
+  .hm-tool span { display: grid; line-height: 1.3; } .hm-tool b { color: var(--teal-dark); } .hm-tool small { font-size: 13.5px; color: #566160; }
+  .hm-nl { margin-top: 44px; padding: 26px 28px; border-radius: 24px; background: var(--sand); display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; max-width: calc(1200px - 48px); }
+  .hm-nl h2 { font-size: 24px; } .hm-nl p { margin: 0; color: #566160; }
+  .hm-credits { margin: 24px auto 40px; font-size: 13px; color: #566160; }
+  .hm-credits summary { cursor: pointer; } .hm-credits ul { display: flex; flex-wrap: wrap; gap: 4px 16px; padding-top: 6px; }
+  .hm-credits a { color: inherit; }
+  @media (max-width: 1000px) { .hm-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 800px) { .hm-about, .hm-pkg__in { grid-template-columns: 1fr; } .hm-about__tx { padding: 6px 20px 24px; } .hm-about__pic { min-height: 230px; } .hm-about, .hm-nl { margin-inline: 24px; } }
+  @media (max-width: 600px) { .hm-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .hm-card__t b { font-size: 18px; } .hm-about, .hm-nl { margin-inline: 16px; } }
+</style>

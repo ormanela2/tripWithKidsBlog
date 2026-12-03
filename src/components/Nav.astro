@@ -8,7 +8,7 @@ const isCurrent = (href: string) => href.split("#")[0] === current;
 ---
 <nav class="nav" id="nav" aria-label="ניווט ראשי">
   <div class="container nav__inner">
-    <a href="/services.html" class="nav__logo" aria-label={`${site.name} - עמוד ראשי`}>
+    <a href="/" class="nav__logo" aria-label={`${site.name} - עמוד ראשי`}>
       <img src="/logo.png" alt={site.name} width="140" height="70" />
     </a>
 
@@ -25,9 +25,13 @@ const isCurrent = (href: string) => href.split("#")[0] === current;
           <Icon name="mail" class="nav__community-icon" /><span>{site.community.label}</span>
         </a>
       </li>
+      <li>
+        <button type="button" class="nav__search" data-sx-open aria-haspopup="dialog" aria-label="חיפוש באתר"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg><span>חיפוש</span><kbd aria-hidden="true">/</kbd></button>
+      </li>
     </ul>
 
     <div class="nav__mobile-actions">
+      <button type="button" class="nav__search-mobile" data-sx-open aria-haspopup="dialog" aria-label="חיפוש באתר"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg></button>
       <a href={site.social.facebook} class="nav__facebook-mobile" target="_blank" rel="noopener noreferrer" aria-label={`עמוד הפייסבוק של ${site.name}`}>
         <Icon name="facebook" class="icon-fb" />
       </a>

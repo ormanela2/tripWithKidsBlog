@@ -32,11 +32,15 @@ export const site = {
   footer: {
     tagline: "טיולים שמתחילים בשיחה אחת, ומסתיימים בזכרון שהילדים שלך יספרו לנכדים שלך.",
     columns: [
-      { title: "ניווט", links: [["/services.html", "דף הבית"], ["/tips.html", "טיפים"], ["/destinations.html", "יעדים"], ["/about.html", "אודות"]] },
+      { title: "ניווט", links: [["/", "דף הבית"], ["/tips.html", "טיפים"], ["/destinations.html", "יעדים"], ["/about.html", "אודות"]] },
       { title: "יעדים פופולריים", links: [["/slovakia.html", "סלובקיה עם ילדים"], ["/warsaw.html", "פולין - וורשה עם ילדים"], ["/romania.html", "רומניה עם ילדים"], ["/austria.html", "אוסטריה עם ילדים"]], more: ["/destinations.html", "לכל היעדים ←"] },
-      { title: "שירותים", links: [["/packages.html", "חבילות תכנון"], ["/weather.html", "מזג אוויר"], ["/tips.html#newsletter", "צור קשר"]] },
+      { title: "שירותים", links: [["/packages.html", "חבילות תכנון"], ["/services.html", "תכנון אישי"], ["/weather.html", "מזג אוויר"], ["/tips.html#newsletter", "צור קשר"]] },
     ],
   },
+
+  /** Site search. logQueries: send the typed words of searches that found nothing to Plausible (to learn what is missing).
+   *  Off until the owner approves a line about it in the privacy policy (terms page). */
+  search: { logQueries: false },
 
   analytics: {
     /** Plausible site script (the newer setup configured in the Plausible dashboard; was on 25 live pages). */
@@ -57,7 +61,7 @@ export const site = {
     defaultImage: "/og-image.png",
     logo: "/logo.png",
     /** Pages left out of the sitemap (redirects, test pages). Paths as served, ".html" form. */
-    sitemapExclude: ["/", "/404.html", "/family_questionnaire.html"],
+    sitemapExclude: ["/404.html", "/search.html", "/family_questionnaire.html"],
     /** Public files that are not pages but should be in the sitemap (added as they move into public/). */
     sitemapExtra: ["/MatayTasim-Budapest-Countdown.pdf", "/MatayTasim-Slovakia-Countdown.pdf"] as string[],
   },

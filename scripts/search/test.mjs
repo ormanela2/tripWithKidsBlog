@@ -6,7 +6,9 @@
 import { readFileSync } from "node:fs";
 import { createIndex, search } from "../../src/lib/search/engine.js";
 
-const docs = JSON.parse(readFileSync("dist/search-docs.json", "utf8"));
+const docs = JSON.parse(readFileSync("dist/search-docs.json", "utf8")).docs;
+const minArg = process.argv.indexOf("--min");
+const MIN = minArg > -1 ? Number(process.argv[minArg + 1]) : 1; // pass rate needed for exit code 0 (1 = every query)
 const t0 = performance.now();
 const ms = createIndex(docs);
 const buildMs = Math.round(performance.now() - t0);
@@ -22,4 +24,4 @@ for (const [q, want] of Q) {
 }
 console.log(`\n${ok}/${Q.length} queries return an expected page in the top 3  (index build ${buildMs} ms, avg search ${(ms1 / Q.length).toFixed(1)} ms)`);
 for (const f of fails) console.log(`FAIL "${f.q}"  wanted ${f.want.slice(0, 3).join("|")}${f.want.length > 3 ? "…" : ""}  got [${f.top.join(", ")}] (${f.n} pages; expected ${f.found})`);
-process.exit(fails.length ? 1 : 0);
+process.exit(ok / Q.length >= MIN ? 0 : 1);

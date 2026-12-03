@@ -1,0 +1,31 @@
+---
+/**
+ * The site search bar: category tabs + input + "as you type" dropdown (behaviour: search-core.ts).
+ * Used in the home page hero, the search page, and the search overlay opened from the menu.
+ * variant "hero": white tabs on a photo; "overlay": dark tabs on white.
+ */
+type Props = { variant?: "hero" | "overlay"; id?: string };
+const { variant = "hero", id = "sx" } = Astro.props;
+const TABS = [
+  ["all", "הכול", "🔎"],
+  ["dest", "יעדים", "🗺️"],
+  ["attr", "אטרקציות", "🎢"],
+  ["event", "אירועים", "📅"],
+  ["tool", "כלים", "🧰"],
+  ["svc", "שירותים", "🛍️"],
+];
+---
+<div class:list={["sx-bar", `sx-bar--${variant}`]} data-sx-bar>
+  <div class="sx-tabs" role="tablist" aria-label="סוג חיפוש">
+    {TABS.map(([key, label, icon], i) => (
+      <button type="button" class="sx-tab" role="tab" data-sx-tab={key} aria-selected={i === 0 ? "true" : "false"}><span aria-hidden="true">{icon}</span>{label}</button>
+    ))}
+  </div>
+  <form class="sx-field" role="search" action="/search.html" method="get" data-sx-form>
+    <svg class="sx-mag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+    <input id={`${id}-q`} name="q" type="search" class="sx-input" placeholder="חפשו יעד, אטרקציה, אירוע או כלי…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="חיפוש באתר" role="combobox" aria-expanded="false" aria-controls={`${id}-dd`} aria-autocomplete="list" />
+    <button type="button" class="sx-clear" data-sx-clear aria-label="ניקוי החיפוש" hidden>✕</button>
+    <button type="submit" class="sx-go">חיפוש</button>
+  </form>
+  <div class="sx-dd" id={`${id}-dd`} role="listbox" aria-label="הצעות חיפוש" hidden></div>
+</div>

@@ -8,6 +8,8 @@
  */
 import { readFileSync, readdirSync, writeFileSync, existsSync } from "node:fs";
 import { parse } from "node-html-parser";
+import { parse as parseYaml } from "yaml";
+import { mkdirSync } from "node:fs";
 
 const DIST = "dist";
 const today = new Date().toISOString().slice(0, 10);
@@ -142,6 +144,30 @@ for (const [code, g] of Object.entries(gtk)) {
   for (const it of g.items) add({ page: slug, url: `/${slug}.html`, title: pageTitles[slug], type: typeOf(slug), anchor: "know", heading: `${g.title_he}: ${it.title_he}`, text: it.summary_he });
 }
 
-writeFileSync(`${DIST}/search-docs.json`, JSON.stringify(docs));
+// ---- meta for the results UI: destination names, day counts, which photos exist ----
+const COVERS = { bulgaria: "bulgaria-hero", austria: "austria-day1", budapest: "budapest-day4", athens: "athens-day4", slovenia: "slovenia-day4", romania: "romania-day1", slovakia: "slovakia-day8", czechia: "czechia-day9", warsaw: "warsaw-day8", "poland-south": "poland-south-day6" };
+const meta = { short: {}, days: {}, destImgs: Object.keys(COVERS), dayImgs: [] };
+for (const slug of Object.keys(COVERS)) {
+  const fm = readFileSync(`src/content/guides/${slug}.md`, "utf8").replace(/\r\n/g, "\n").match(/^---\n([\s\S]*?)\n---/);
+  const g = fm ? parseYaml(fm[1]) : {};
+  meta.short[slug] = g.name ?? slug;
+  meta.days[slug] = g.days?.length ?? g.trip?.days ?? 0;
+}
+meta.short["poland-three-experiences"] = "פולין: שלוש חוויות";
+meta.short["slovakia-advanced"] = "סלובקיה למתקדמים";
+// Result photos (small WebP files, loaded only when results are shown): one per destination, one per guide day.
+try {
+  const { default: sharp } = await import("sharp");
+  const out = `${DIST}/search-img`;
+  mkdirSync(out, { recursive: true });
+  const PH = "src/assets/photos/commons/";
+  for (const [slug, file] of Object.entries(COVERS)) await sharp(`${PH}${file}.jpg`).resize({ width: 640, withoutEnlargement: true }).webp({ quality: 68 }).toFile(`${out}/d-${slug}.webp`);
+  for (const slug of Object.keys(COVERS)) for (let n = 1; n <= 14; n++) {
+    const f = `${PH}${slug}-day${n}.jpg`;
+    if (existsSync(f)) { await sharp(f).resize({ width: 520, withoutEnlargement: true }).webp({ quality: 66 }).toFile(`${out}/day-${slug}-${n}.webp`); meta.dayImgs.push(`${slug}-${n}`); }
+  }
+} catch (e) { console.warn("search: result photos skipped (" + e.message + ")"); }
+
+writeFileSync(`${DIST}/search-docs.json`, JSON.stringify({ meta, docs }));
 const kb = Math.round(JSON.stringify(docs).length / 1024);
 console.log(`search: ${docs.length} records from ${files.length} pages + ${events.length} events + attractions + tips -> dist/search-docs.json (${kb} KB)`);

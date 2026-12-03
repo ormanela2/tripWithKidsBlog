@@ -9,7 +9,8 @@ import { whatsappLink } from "../config/site";
     <h1>העמוד הזה לא נמצא</h1>
     <p class="nf__lede">ייתכן שהקישור ישן או שהכתובת השתנתה. הנה כמה מקומות טובים להמשיך מהם:</p>
     <div class="nf__links">
-      <a class="nf__btn nf__btn--main" href="/destinations.html">לכל היעדים</a>
+      <button type="button" class="nf__btn nf__btn--main" data-sx-open>🔎 חיפוש באתר</button>
+      <a class="nf__btn" href="/destinations.html">לכל היעדים</a>
       <a class="nf__btn" href="/tips.html">טיפים וכלים</a>
       <a class="nf__btn" href="/packages.html">חבילות תכנון</a>
       <a class="nf__btn" href={whatsappLink("היי, הגעתי לעמוד שלא קיים באתר ואשמח לעזרה")} target="_blank" rel="noopener">שאלה בוואטסאפ</a>
@@ -24,5 +25,5 @@ import { whatsappLink } from "../config/site";
   .nf__lede { color: #5d625f; max-width: 52ch; }
   .nf__links { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 8px; }
   .nf__btn { display: inline-flex; align-items: center; min-height: 46px; padding: 0 20px; border-radius: 999px; font-weight: 600; border: 1.5px solid var(--teal); color: var(--teal); background: #fff; }
-  .nf__btn--main { background: var(--teal); color: #fff; }
+  .nf__btn--main { background: var(--teal); color: #fff; cursor: pointer; font: inherit; font-weight: 600; }
 </style>

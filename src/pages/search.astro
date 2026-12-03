@@ -1,0 +1,23 @@
+---
+/** Search results page: /search.html?q=... (behaviour: components/search/search-core.ts). Kept out of Google and the sitemap. */
+import BaseLayout from "../layouts/BaseLayout.astro";
+import SearchBar from "../components/search/SearchBar.astro";
+import { site } from "../config/site";
+---
+<BaseLayout title="חיפוש באתר | מתי טסים" description="חיפוש בכל האתר: יעדים, אטרקציות, אירועים וכלי תכנון לטיול משפחתי באירופה." noindex newsletter={false}>
+  <section class="sx-page" data-sx-page aria-label="חיפוש">
+    <div class="container"><SearchBar variant="hero" id="sxp" /></div>
+  </section>
+  <section class="sx-res" id="sxResults" data-wa={site.contact.whatsapp} aria-live="polite" hidden>
+    <div class="container">
+      <div class="sx-rtop"><h1 class="sx-rtitle" id="sxTitle">חיפוש באתר</h1><a class="sx-back" href="/">← חזרה לדף הבית</a></div>
+      <div class="sx-chipsbar" id="sxChips"></div>
+      <div class="sx-lay"><aside class="sx-side" id="sxSide" aria-label="סינון תוצאות"></aside><div class="sx-list" id="sxList"></div></div>
+    </div>
+  </section>
+  <noscript><div class="container" style="padding:30px 24px"><p>החיפוש דורש JavaScript. אפשר לדפדף ב<a href="/destinations.html">כל היעדים</a> או ב<a href="/tips.html">טיפים וכלים</a>.</p></div></noscript>
+</BaseLayout>
+
+<style>
+  .sx-page { position: relative; z-index: 5; background: linear-gradient(135deg, var(--teal-dark), var(--teal)); padding: 26px 0 22px; }
+</style>

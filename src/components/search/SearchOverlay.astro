@@ -1,0 +1,14 @@
+---
+/** Search opened from the menu on any page. Included once in BaseLayout; opened by search-boot.ts. */
+import SearchBar from "./SearchBar.astro";
+import { site } from "../../config/site";
+---
+<div class="sx-ov" id="sxOverlay" role="dialog" aria-modal="true" aria-label="חיפוש באתר" hidden>
+  <div class="sx-ov__bd" data-sx-close></div>
+  <div class="sx-ov__panel">
+    <div class="sx-ov__head"><b>חיפוש באתר</b><button type="button" class="sx-ov__x" data-sx-close aria-label="סגירה">✕</button></div>
+    <SearchBar variant="overlay" id="sxo" />
+    <p class="sx-ov__hint">חיפוש בעברית, כולל שגיאות הקלדה. <kbd>Esc</kbd> לסגירה</p>
+  </div>
+</div>
+<script type="application/json" id="sxConfig" set:html={JSON.stringify({ logQueries: site.search.logQueries })} />

@@ -11,6 +11,8 @@ import Icon from "../components/Icon.astro";
 import Seo, { type SeoProps } from "../components/Seo.astro";
 import Newsletter from "../components/Newsletter.astro";
 import AjaxForms from "../components/AjaxForms.astro";
+import SearchOverlay from "../components/search/SearchOverlay.astro";
+import "../components/search/search.css";
 import { site, whatsappLink } from "../config/site";
 
 type Props = SeoProps & {
@@ -48,7 +50,9 @@ const stay22Id = stay22 ? site.partners.stay22.partnerId : null;
     <main id="main"><slot /></main>
     <Footer />
     <slot name="after" />
+    <SearchOverlay />
     {newsletter && <Newsletter />}
+    <script>import "../components/search/search-boot.ts";</script>
     <AjaxForms />
     {whatsappFloat && <a href={whatsappLink("היי, אני רוצה לשמוע על תכנון טיול!")} class="wa-float" aria-label="שלחו לנו הודעת וואטסאפ"><Icon name="whatsapp" /></a>}
     {floatNav && (

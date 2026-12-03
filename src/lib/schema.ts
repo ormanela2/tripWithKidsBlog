@@ -56,7 +56,10 @@ export function events(list: { title: string; start: string; end: string; city: 
 }
 
 export function website(): Node {
-  return { "@type": "WebSite", "@id": SITE_ID, name: site.name, url: site.url, inLanguage: site.locale, publisher: { "@id": ORG_ID } };
+  return {
+    "@type": "WebSite", "@id": SITE_ID, name: site.name, url: site.url, inLanguage: site.locale, publisher: { "@id": ORG_ID },
+    potentialAction: { "@type": "SearchAction", target: { "@type": "EntryPoint", urlTemplate: `${site.url}/search.html?q={search_term_string}` }, "query-input": "required name=search_term_string" },
+  };
 }
 
 /** Breadcrumb trail, home first. Items: [{ name, path }]. */

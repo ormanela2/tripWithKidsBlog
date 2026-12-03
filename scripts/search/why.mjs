@@ -1,7 +1,7 @@
 // node scripts/search/why.mjs "query" slug,slug  : for each typed word, which of the expected pages contain it (raw text), and how many pages in total
 import { readFileSync } from "node:fs";
 import { tokenize, variants, STOPWORDS } from "../../src/lib/search/hebrew.js";
-const docs = JSON.parse(readFileSync("dist/search-docs.json", "utf8"));
+const docs = JSON.parse(readFileSync("dist/search-docs.json", "utf8")).docs;
 const [q, want = ""] = process.argv.slice(2);
 const pageText = new Map(); for (const d of docs) pageText.set(d.page, (pageText.get(d.page) ?? "") + " " + [d.title, d.heading, d.kw, d.text].join(" "));
 const toks = p => new Set(tokenize(p).flatMap(variants));
