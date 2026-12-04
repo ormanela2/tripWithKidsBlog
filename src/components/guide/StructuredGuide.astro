@@ -319,7 +319,7 @@ const waText = `היי, קראתי את ${g.title} ויש לי שאלה`;
                       <li>
                         <button type="button" class="stopbtn" data-day={i} style={`--band:${bandOf(d)[0]}`} aria-label={`יום ${i + 1}: ${d.map?.short ?? d.title}`}>
                           {d.photo ? (
-                            <span class="stopbtn__ring" aria-hidden="true"><Photo src={d.photo.image} alt="" decorative widths={[256, 320]} sizes="128px" /></span>
+                            <span class="stopbtn__ring" aria-hidden="true"><Photo src={d.photo.image} alt={d.photo.alt} widths={[256, 320]} sizes="128px" /></span>
                           ) : (
                             <span class="stopbtn__ring stopbtn__ring--empty" aria-hidden="true"><span>{d.icon ?? "📍"}</span></span>
                           )}
@@ -584,7 +584,7 @@ const waText = `היי, קראתי את ${g.title} ויש לי שאלה`;
       <div class="gd-lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="גלריית תמונות">
         <button type="button" class="gd-lightbox__close" id="lbClose" aria-label="סגירה">✕</button>
         <button type="button" class="gd-lightbox__nav gd-lightbox__prev" id="lbPrev" aria-label="התמונה הקודמת">›</button>
-        <img id="lbImg" alt="" />
+        <img id="lbImg" alt="תמונה מוגדלת מגלריית הטיול" />
         <button type="button" class="gd-lightbox__nav gd-lightbox__next" id="lbNext" aria-label="התמונה הבאה">‹</button>
         <script type="application/json" id="galleryData" set:html={JSON.stringify(galleryFull).replace(/</g, "\\u003c")} />
       </div>

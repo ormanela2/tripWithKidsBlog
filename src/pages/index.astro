@@ -65,7 +65,7 @@ const tools = [
   schema={[itemList("יעדים לטיול משפחתי באירופה", destinations.map(d => ({ name: `${d.name} עם ילדים`, path: d.url })))]}
 >
   <section class="home-hero" data-sx-hero aria-labelledby="home-h">
-    <Photo src={hero} alt="" decorative priority widths={[640, 960, 1280, 1600]} sizes="100vw" class="home-hero__img" />
+    <Photo src={hero} alt={covers.slovenia.alt} priority widths={[640, 960, 1280, 1600]} sizes="100vw" class="home-hero__img" />
     <div class="container home-hero__in">
       <h1 id="home-h">לאן טסים עם הילדים?</h1>
       <p class="home-hero__sub">יעדים, אטרקציות, אירועים וכלי תכנון, הכול במקום אחד</p>
@@ -96,7 +96,7 @@ const tools = [
         {events.map(e => (
           <li>
             <a class="hm-ev" href="/calendar.html">
-              <span class="hm-ev__i"><Photo src={covers[EV_COVER[e.country]].img} alt="" decorative widths={[160, 240]} sizes="76px" /></span>
+              <span class="hm-ev__i"><Photo src={covers[EV_COVER[e.country]].img} alt={covers[EV_COVER[e.country]].alt} widths={[160, 240]} sizes="76px" /></span>
               <span class="hm-ev__t"><small>{e.city} · עד {fmt(e.end)}</small><b>{e.title}</b></span>
             </a>
           </li>
