@@ -308,7 +308,10 @@ const waText = `היי, קראתי את ${g.title} ויש לי שאלה`;
 
           {g.days.length > 0 && (
             <section id="days" class="section" aria-labelledby="days-h">
-              <h2 id="days-h">המסלול יום אחר יום</h2>
+              <div class="days-title">
+                <h2 id="days-h">המסלול יום אחר יום</h2>
+                {g.days.flatMap(d => d.oneDayMap ?? []).map(m => <a class="mchip" href={m.href}>▶ {m.chip}</a>)}
+              </div>
               <p class="lede">{g.days.length} ימים, {stopsCount} עצירות. כל יום מתקפל: הכותרת אומרת מה עושים, והפרטים נפתחים בלחיצה.</p>
 
               <div class="route">
@@ -374,6 +377,12 @@ const waText = `היי, קראתי את ${g.title} ויש לי שאלה`;
                             <span class="ft-daytag__arr" aria-hidden="true">←</span>
                           </button>
                         </div>
+                      )}
+                      {d.oneDayMap && (
+                        <a class="mmap" href={d.oneDayMap.href}>
+                          <span class="mmap__pic"><img src={d.oneDayMap.image} alt={d.oneDayMap.alt} width="900" height="788" loading="lazy" /><i aria-hidden="true">▶</i><small dir="ltr">© OpenStreetMap</small></span>
+                          <span class="mmap__tx"><b>{d.oneDayMap.title}</b><span>{d.oneDayMap.text}</span></span>
+                        </a>
                       )}
                       <div class="day__body" id={`day-body-${i + 1}`} hidden={i !== 0}>
                         {d.stops.map(s => (
@@ -1082,4 +1091,15 @@ const waText = `היי, קראתי את ${g.title} ויש לי שאלה`;
     .gd-pbfab { bottom: calc(150px + env(safe-area-inset-bottom, 0px)); }
     .float-nav { bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important; }
   }
+
+  .days-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .mchip { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 99px; border: 1.5px solid var(--dest); background: #fff; color: var(--dest); font-weight: 600; font-size: 15px; text-decoration: none; }
+  .mmap { display: block; max-width: 440px; margin: 4px 14px 14px; border-radius: 14px; overflow: hidden; border: 1px solid #dbe4ee; background: #fff; color: inherit; text-decoration: none; }
+  .mmap__pic { display: block; position: relative; }
+  .mmap__pic img { display: block; width: 100%; height: auto; }
+  .mmap__pic i { position: absolute; right: 12px; bottom: 12px; width: 56px; height: 56px; border-radius: 50%; background: var(--dest); color: #fff; display: grid; place-items: center; font-style: normal; font-size: 22px; box-shadow: 0 0 0 6px #ffffffcc, 0 8px 22px #0005; }
+  .mmap__pic small { position: absolute; left: 0; bottom: 0; background: #fffc; font-size: 10px; padding: 0 6px; }
+  .mmap__tx { display: block; padding: 10px 14px; }
+  .mmap__tx b { display: block; color: var(--dest); font-size: 1.1rem; }
+  .mmap__tx span { font-size: 15px; }
 </style>

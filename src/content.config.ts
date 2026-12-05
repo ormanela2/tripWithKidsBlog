@@ -63,6 +63,8 @@ const day = (image: () => z.ZodType) => z.object({
   stops: z.array(stop).default([]),
   tips: z.array(text).default([]),
   stay: text.optional(),
+  /** Invitation to a "one day" interactive map, shown inside the day card and as a chip beside the section title. */
+  oneDayMap: z.object({ href: z.string().startsWith("/"), chip: text, title: text, text: text, image: z.string().startsWith("/"), alt: text }).optional(),
 });
 
 const place = z.object({

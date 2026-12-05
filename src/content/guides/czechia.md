@@ -273,6 +273,13 @@ days:
         license: CC BY-SA 3.0
         url: https://commons.wikimedia.org/wiki/File:Prague_Old_Town_Square,_Czech_Republic_-_Oct_2010.jpg
     title: נסיעה לפראג - הגעה ואטרקציות
+    oneDayMap:
+      href: /prague-one-day.html
+      chip: מפת פראג
+      title: פראג ביום אחד ברגל
+      text: 2.4 ק״מ ברגל, עם סיפור לילדים בכל עצירה.
+      image: /prague-day/teaser.jpg
+      alt: מפה מאוירת של פראג עם משפחה הולכת מהטירה אל כנסיית ניקולאוס
     icon: 🏙️
     date: 18.08 שבת
     where: פראג - Hotel Leon D'Oro

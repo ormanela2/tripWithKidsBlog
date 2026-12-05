@@ -1,0 +1,25 @@
+---
+/**
+ * "One day in Prague with kids": illustrated interactive walking map (approved by the owner, 5 Dec 2026).
+ * Markup, styles (scoped under .pd) and script live in src/prague-day/. Map data (c) OpenStreetMap contributors;
+ * photo credits are shown under each photo. Prices in "לפני שיוצאים" were checked on 5.12.2026: recheck them.
+ */
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { site } from "../config/site";
+import { breadcrumb } from "../lib/schema";
+import body from "../prague-day/body.html?raw";
+import script from "../prague-day/map.js?raw";
+import "../prague-day/style.css";
+---
+<BaseLayout
+  title="יום אחד בפראג עם ילדים: מסלול רגלי על מפה | מתי טסים"
+  description="יום אחד בפראג עם ילדים על מפה מאוירת: 5 עצירות, 2.4 ק״מ ברגל מהטירה עד השעון האסטרונומי, סיפור קצר לילדים בכל עצירה ומידע שימושי לפני שיוצאים."
+  image="/prague-day/teaser.jpg"
+  imageAlt="מפה מאוירת של פראג עם משפחה הולכת מהטירה אל כנסיית ניקולאוס"
+  schema={[breadcrumb([{ name: site.name, path: "/" }, { name: "צ'כיה", path: "/czechia.html" }, { name: "יום אחד בפראג", path: "/prague-one-day.html" }])]}
+>
+  <div class="pd">
+    <Fragment set:html={body} />
+  </div>
+  <script is:inline set:html={script}></script>
+</BaseLayout>
