@@ -36,6 +36,7 @@ export const GET: APIRoute = async () => {
   const modified = new Map(
     (await getCollection("guides", g => !g.data.draft && !!g.data.dateModified)).map(g => [`/${g.id}.html`, g.data.dateModified!.toISOString().slice(0, 10)]),
   );
+  modified.set("/prague-one-day.html", "2026-12-05"); // keep in step with dateModified on the page
   const urls = (await sitemapPaths())
     .map(p => `  <url><loc>${esc(new URL(p, site.url).href)}</loc>${modified.has(p) ? `<lastmod>${modified.get(p)}</lastmod>` : ""}</url>`)
     .join("\n");

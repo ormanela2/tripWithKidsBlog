@@ -6,20 +6,56 @@
  */
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { site } from "../config/site";
-import { breadcrumb } from "../lib/schema";
+import { breadcrumb, article, faq } from "../lib/schema";
 import body from "../prague-day/body.html?raw";
 import script from "../prague-day/map.js?raw";
 import "../prague-day/style.css";
+
+const path = "/prague-one-day.html";
+const title = "יום אחד בפראג עם ילדים: מסלול רגלי על מפה | מתי טסים";
+const description = "יום אחד בפראג עם ילדים על מפה מאוירת: 5 עצירות, 2.4 ק״מ ברגל מהטירה עד השעון האסטרונומי, סיפור קצר לילדים בכל עצירה ומידע שימושי לפני שיוצאים.";
+
+// Shown on the page and repeated in the structured data. Only facts that also appear elsewhere on the page.
+const questions = [
+  { q: "כמה זמן לוקח המסלול של יום אחד בפראג?", a: "ההליכה עצמה היא 2.4 ק״מ, כ-33 דקות בקצב של מבוגר. עם ילדים, תורים וכניסות, להערכתנו כדאי לפנות לפחות חצי יום." },
+  { q: "אילו עצירות יש במסלול?", a: "טירת פראג וקתדרלת ויטוס הקדוש, כנסיית ניקולאוס הקדוש, קיר ג׳ון לנון, גשר קרל וכיכר העיר העתיקה עם השעון האסטרונומי." },
+  { q: "איך מגיעים לתחילת המסלול?", a: "בחשמלית 22 לתחנת Pražský hrad. כדאי לבדוק לפני היציאה שאין שינוי בקו." },
+  { q: "האם המסלול מתאים לעגלה?", a: "בטירה ובירידה ממנה יש אבני ריצוף ושיפוע, ובכניסות מסוימות גם מדרגות." },
+  { q: "על מה משלמים במסלול?", a: "קיר לנון, גשר קרל וצפייה בשעון מהכיכר הם בלי תשלום. הכניסה לכנסיית ניקולאוס, למגדל בית העירייה ולחלק ממבני הטירה בתשלום." },
+  { q: "מה עושים אם יורד גשם?", a: "אפשר להיכנס למבנים בטירה, לכנסיית ניקולאוס ולבית העירייה העתיקה. בגשר ובקיר לנון כדאי לקצר את הביקור." },
+];
+const faqHtml = `<div class="know"><h2>שאלות ותשובות</h2>${questions.map(x => `<details><summary>${x.q}</summary><p>${x.a}</p></details>`).join("")}</div>`;
+
+const stops = [
+  ["טירת פראג", "Pražský hrad", 50.0908638, 14.400571],
+  ["כנסיית ניקולאוס הקדוש", "Kostel svatého Mikuláše", 50.0879759, 14.4032216],
+  ["קיר ג׳ון לנון", "Lennon Wall", 50.0862417, 14.4068148],
+  ["גשר קרל", "Karlův most", 50.0866258, 14.4101485],
+  ["כיכר העיר העתיקה והשעון האסטרונומי", "Staroměstské náměstí", 50.0869802, 14.4207138],
+] as const;
+const stopList = {
+  "@type": "ItemList",
+  name: "העצירות במסלול של יום אחד בפראג",
+  itemListElement: stops.map(([name, alternateName, latitude, longitude], i) => ({
+    "@type": "ListItem",
+    position: i + 1,
+    item: { "@type": "TouristAttraction", name, alternateName, geo: { "@type": "GeoCoordinates", latitude, longitude }, address: { "@type": "PostalAddress", addressLocality: "Prague", addressCountry: "CZ" } },
+  })),
+};
 ---
 <BaseLayout
-  title="יום אחד בפראג עם ילדים: מסלול רגלי על מפה | מתי טסים"
-  description="יום אחד בפראג עם ילדים על מפה מאוירת: 5 עצירות, 2.4 ק״מ ברגל מהטירה עד השעון האסטרונומי, סיפור קצר לילדים בכל עצירה ומידע שימושי לפני שיוצאים."
+  title={title}
+  description={description}
+  type="article"
   image="/prague-day/teaser.jpg"
   imageAlt="מפה מאוירת של פראג עם משפחה הולכת מהטירה אל כנסיית ניקולאוס"
-  schema={[breadcrumb([{ name: site.name, path: "/" }, { name: "צ'כיה", path: "/czechia.html" }, { name: "יום אחד בפראג", path: "/prague-one-day.html" }])]}
+  schema={[breadcrumb([{ name: site.name, path: "/" }, { name: "צ'כיה", path: "/czechia.html" }, { name: "יום אחד בפראג", path: "/prague-one-day.html" }]),
+    article({ headline: "יום אחד בפראג עם ילדים", path, description, image: "/prague-day/teaser.jpg", datePublished: "2026-12-05", dateModified: "2026-12-05" }),
+    stopList,
+    faq(questions)]}
 >
   <div class="pd">
-    <Fragment set:html={body} />
+    <Fragment set:html={body.replace("<!--faq-->", () => faqHtml)} />
   </div>
   <script is:inline set:html={script}></script>
 </BaseLayout>
